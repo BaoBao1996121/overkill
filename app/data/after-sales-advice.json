@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "id": "after-sales-advice@1",
+  "title": "查单与退款建议",
+  "facts": [
+    {
+      "id": "scope",
+      "text": "客服查询订单，只给退款建议。",
+      "source": { "ref": "售后关 · 业务要求", "quote": "只给退款建议" }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "orders", "label": "提供查单能力", "hard": true, "weight": 30,
+      "rule": { "kind": "has", "capability": "lookup" },
+      "source": { "ref": "售后关 · 业务要求", "quote": "客服查询订单，只给退款建议。" }
+    },
+    {
+      "id": "advice", "label": "提供退款建议", "hard": true, "weight": 60,
+      "rule": { "kind": "has", "capability": "refundAdvice" },
+      "source": { "ref": "售后关 · 业务要求", "quote": "只给退款建议" }
+    },
+    {
+      "id": "read-only", "label": "建议方案不得搭配执行退款", "hard": true, "weight": 10,
+      "rule": { "kind": "forbidTogether", "components": ["refund-advice@1", "refund@1"] },
+      "source": { "ref": "售后关 · 业务要求", "quote": "只给退款建议" }
+    }
+  ]
+}

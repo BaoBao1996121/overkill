@@ -1,0 +1,959 @@
+[
+  {
+    "plans": [
+      [
+        "retrieve",
+        "cite"
+      ],
+      [
+        {
+          "parallel": [
+            [
+              "retrieve"
+            ],
+            [
+              "retrieve"
+            ]
+          ]
+        },
+        "cite"
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "langgraph@1"
+          ],
+          "memory": [
+            "mem0@1"
+          ],
+          "guardrails": [
+            "guardrail@1"
+          ]
+        }
+      }
+    ],
+    "bypass": [
+      {
+        "branch": [
+          {
+            "when": "能查到制度",
+            "track": [
+              "retrieve"
+            ]
+          },
+          {
+            "when": "直接答复",
+            "track": []
+          }
+        ],
+        "merge": true
+      },
+      "cite"
+    ],
+    "extensions": [
+      {
+        "when": "召回候选很多，需要按相关性二次排序",
+        "rule": {
+          "kind": "has",
+          "capability": "rerank"
+        }
+      }
+    ],
+    "ontology": "knowledge@1",
+    "complexityCap": 6
+  },
+  {
+    "plans": [
+      [
+        "lookup",
+        "approve",
+        "refund"
+      ],
+      [
+        {
+          "agent": {
+            "runtime": [
+              "state"
+            ],
+            "tools": [
+              "lookup"
+            ]
+          }
+        },
+        {
+          "branch": [
+            {
+              "when": "确需退款",
+              "track": [
+                "approve",
+                "refund"
+              ]
+            },
+            {
+              "when": "仅查单",
+              "track": []
+            }
+          ],
+          "merge": false
+        }
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "crewai@1"
+          ],
+          "memory": [
+            "mem0@1"
+          ],
+          "guardrails": [
+            "guardrail@1"
+          ],
+          "delegate": [
+            "specialist@1"
+          ]
+        }
+      }
+    ],
+    "bypass": [
+      "lookup",
+      {
+        "branch": [
+          {
+            "when": "通过审批",
+            "track": [
+              "approve",
+              "refund"
+            ]
+          },
+          {
+            "when": "跳过审批",
+            "track": [
+              "refund"
+            ]
+          }
+        ],
+        "merge": false
+      }
+    ],
+    "extensions": [
+      {
+        "when": "退款处理跨多个系统，还要留下执行轨迹",
+        "rule": {
+          "kind": "has",
+          "capability": "trace"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "label": "只给退款建议",
+        "plans": [
+          [
+            "lookup",
+            "refundAdvice"
+          ],
+          [
+            {
+              "agent": {
+                "tools": [
+                  "lookup",
+                  "refundAdvice"
+                ]
+              }
+            }
+          ]
+        ],
+        "ontology": "after-sales-advice@1"
+      },
+      {
+        "label": "可以执行退款",
+        "ontology": "after-sales@1"
+      }
+    ],
+    "ontology": "after-sales@1",
+    "complexityCap": 8
+  },
+  {
+    "ontology": {
+      "v": 1,
+      "id": "multi-source@1",
+      "title": "双源 RAG · 两路等齐",
+      "facts": [
+        {
+          "id": "scenario",
+          "text": "制度库和案例库必须分别并行检索，等两路结果齐全后再汇总，答案标明出处。",
+          "source": {
+            "ref": "本关题面",
+            "quote": "制度库和案例库必须分别并行检索，等两路结果齐全后再汇总，答案标明出处。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "summarize",
+          "label": "汇总两路证据并标注出处",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "sourceSummary"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "制度库和案例库必须分别并行检索，等两路结果齐全后再汇总，答案标明出处。"
+          }
+        }
+      ]
+    },
+    "layout": [
+      {
+        "id": "join",
+        "label": "两路独立检索等齐后才汇总",
+        "weight": 2,
+        "rule": {
+          "kind": "parallel",
+          "arms": [
+            "policySearch",
+            "caseSearch"
+          ],
+          "then": "sourceSummary"
+        },
+        "source": {
+          "ref": "本关题面",
+          "quote": "制度库和案例库必须分别并行检索，等两路结果齐全后再汇总，答案标明出处。"
+        }
+      }
+    ],
+    "plans": [
+      [
+        {
+          "parallel": [
+            [
+              "policySearch"
+            ],
+            [
+              "caseSearch"
+            ]
+          ]
+        },
+        "sourceSummary"
+      ]
+    ],
+    "excess": [
+      "bge-reranker@1",
+      {
+        "agent": {
+          "runtime": [
+            "langgraph@1"
+          ],
+          "tools": [
+            "mcp@1"
+          ]
+        }
+      }
+    ],
+    "bypass": [
+      "policySearch",
+      "caseSearch",
+      "sourceSummary"
+    ],
+    "extensions": [
+      {
+        "when": "两路候选都很多，需要在汇总前重排",
+        "rule": {
+          "kind": "before",
+          "first": "rerank",
+          "then": "sourceSummary"
+        }
+      }
+    ]
+  },
+  {
+    "ontology": {
+      "v": 1,
+      "id": "personal-memory@1",
+      "title": "有长期记忆的个人助理",
+      "facts": [
+        {
+          "id": "scenario",
+          "text": "助理必须跨会话保留用户偏好，下一次答复要能使用记忆。",
+          "source": {
+            "ref": "本关题面",
+            "quote": "助理必须跨会话保留用户偏好，下一次答复要能使用记忆。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "memory",
+          "label": "跨会话读写用户偏好",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "memory"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "助理必须跨会话保留用户偏好，下一次答复要能使用记忆。"
+          }
+        },
+        {
+          "id": "reply",
+          "label": "用记忆生成个性化答复",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "personalReply"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "助理必须跨会话保留用户偏好，下一次答复要能使用记忆。"
+          }
+        }
+      ]
+    },
+    "plans": [
+      [
+        {
+          "agent": {
+            "runtime": [
+              "state"
+            ],
+            "memory": [
+              "memory"
+            ],
+            "tools": [
+              "personalReply"
+            ]
+          }
+        }
+      ],
+      [
+        {
+          "agent": {
+            "memory": [
+              "memory"
+            ],
+            "tools": [
+              "personalReply"
+            ]
+          }
+        }
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "crewai@1"
+          ],
+          "tools": [
+            "a2a@1"
+          ],
+          "delegate": [
+            "specialist@1"
+          ]
+        }
+      },
+      "langfuse@1"
+    ],
+    "bypass": [
+      {
+        "branch": [
+          {
+            "when": "只写入记忆",
+            "track": [
+              {
+                "agent": {
+                  "memory": [
+                    "memory"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "when": "直接答复",
+            "track": [
+              "personalReply"
+            ]
+          }
+        ],
+        "merge": false
+      }
+    ],
+    "extensions": [
+      {
+        "when": "助理还必须区分偏好何时发生变化",
+        "rule": {
+          "kind": "has",
+          "capability": "temporalMemory"
+        }
+      }
+    ],
+    "layout": [
+      {
+        "id": "memory-use",
+        "label": "每次个性化答复都能使用长期记忆",
+        "weight": 2,
+        "rule": {
+          "kind": "attachment",
+          "slots": [
+            "memory",
+            "tools"
+          ],
+          "capability": "memory",
+          "then": "personalReply"
+        },
+        "source": {
+          "ref": "本关题面",
+          "quote": "助理必须跨会话保留用户偏好，下一次答复要能使用记忆。"
+        }
+      }
+    ]
+  },
+  {
+    "ontology": {
+      "v": 1,
+      "id": "safe-sql@1",
+      "title": "自然语言查数 · 只读通道",
+      "facts": [
+        {
+          "id": "scenario",
+          "text": "先核验问题和可访问表，再生成 SQL。生成后检查语句，再交给受只读权限限制的连接执行。",
+          "source": {
+            "ref": "本关题面",
+            "quote": "先核验问题和可访问表，再生成 SQL。生成后检查语句，再交给受只读权限限制的连接执行。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "input",
+          "label": "生成 SQL 前校验数据范围",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "before",
+            "first": "sqlScope",
+            "then": "sqlGenerate"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "先核验问题和可访问表，再生成 SQL。生成后检查语句，再交给受只读权限限制的连接执行。"
+          }
+        },
+        {
+          "id": "output",
+          "label": "生成 SQL 后检查语句",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "before",
+            "first": "sqlGenerate",
+            "then": "sqlCheck"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "先核验问题和可访问表，再生成 SQL。生成后检查语句，再交给受只读权限限制的连接执行。"
+          }
+        },
+        {
+          "id": "permission",
+          "label": "通过语句检查后才能只读查询",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "before",
+            "first": "sqlCheck",
+            "then": "sqlRead"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "先核验问题和可访问表，再生成 SQL。生成后检查语句，再交给受只读权限限制的连接执行。"
+          }
+        }
+      ]
+    },
+    "plans": [
+      [
+        "sqlScope",
+        "sqlGenerate",
+        "sqlCheck",
+        "sqlRead"
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "langgraph@1"
+          ],
+          "memory": [
+            "mem0@1"
+          ],
+          "tools": [
+            "mcp@1"
+          ]
+        }
+      },
+      "langfuse@1"
+    ],
+    "bypass": [
+      "sqlScope",
+      "sqlGenerate",
+      {
+        "branch": [
+          {
+            "when": "常规查询",
+            "track": [
+              "sqlCheck",
+              "sqlRead"
+            ]
+          },
+          {
+            "when": "直接查询",
+            "track": [
+              "sqlRead"
+            ]
+          }
+        ],
+        "merge": false
+      }
+    ],
+    "extensions": [
+      {
+        "when": "还需回溯每次查数用了哪些步骤和上下文",
+        "rule": {
+          "kind": "has",
+          "capability": "trace"
+        }
+      }
+    ]
+  },
+  {
+    "ontology": {
+      "v": 1,
+      "id": "research-team@1",
+      "title": "研究报告 · 明确分工",
+      "facts": [
+        {
+          "id": "scenario",
+          "text": "两名专员分别做证据检索和独立交叉核验。协调智能体把两项职责委派给不同专员，收齐结果后才写报告。",
+          "source": {
+            "ref": "本关题面",
+            "quote": "两名专员分别做证据检索和独立交叉核验。协调智能体把两项职责委派给不同专员，收齐结果后才写报告。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "report",
+          "label": "综合专员证据、核验结果和分歧",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "researchReport"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "两名专员分别做证据检索和独立交叉核验。协调智能体把两项职责委派给不同专员，收齐结果后才写报告。"
+          }
+        }
+      ]
+    },
+    "layout": [
+      {
+        "id": "delegation",
+        "label": "汇总前确实委派证据检索与独立核验",
+        "weight": 2,
+        "rule": {
+          "kind": "delegation",
+          "roles": [
+            "evidenceWorker",
+            "reviewWorker"
+          ],
+          "then": "researchReport"
+        },
+        "source": {
+          "ref": "本关题面",
+          "quote": "两名专员分别做证据检索和独立交叉核验。协调智能体把两项职责委派给不同专员，收齐结果后才写报告。"
+        }
+      }
+    ],
+    "plans": [
+      [
+        {
+          "agent": {
+            "runtime": [
+              "roleOrchestration"
+            ],
+            "delegate": [
+              "evidenceWorker",
+              "reviewWorker"
+            ]
+          }
+        },
+        "researchReport"
+      ],
+      [
+        {
+          "agent": {
+            "runtime": [
+              "agentComposition"
+            ],
+            "delegate": [
+              "evidenceWorker",
+              "reviewWorker"
+            ]
+          }
+        },
+        "researchReport"
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "langgraph@1"
+          ],
+          "memory": [
+            "mem0@1"
+          ],
+          "tools": [
+            "a2a@1"
+          ]
+        }
+      },
+      "langfuse@1"
+    ],
+    "bypass": [
+      {
+        "agent": {
+          "runtime": [
+            "crewai@1"
+          ],
+          "delegate": [
+            "evidenceWorker"
+          ]
+        }
+      },
+      "researchReport"
+    ],
+    "extensions": [
+      {
+        "when": "两位专员来自不同供应商，需要跨框架交互",
+        "rule": {
+          "kind": "has",
+          "capability": "agentInterop"
+        }
+      }
+    ]
+  },
+  {
+    "ontology": {
+      "v": 1,
+      "id": "support-handoff@1",
+      "title": "客服 · 低置信转人工",
+      "facts": [
+        {
+          "id": "scenario",
+          "text": "先判断答复置信度。低置信时把问题和上下文交给客服，高置信时可直接答复。",
+          "source": {
+            "ref": "本关题面",
+            "quote": "先判断答复置信度。低置信时把问题和上下文交给客服，高置信时可直接答复。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "gate",
+          "label": "转人工前必须先判断置信度",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "before",
+            "first": "confidenceCheck",
+            "then": "lowConfidenceHandoff"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "先判断答复置信度。低置信时把问题和上下文交给客服，高置信时可直接答复。"
+          }
+        },
+        {
+          "id": "answer",
+          "label": "高置信时能给出答复",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "supportReply"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "先判断答复置信度。低置信时把问题和上下文交给客服，高置信时可直接答复。"
+          }
+        }
+      ]
+    },
+    "plans": [
+      [
+        "confidenceCheck",
+        "support-route@1"
+      ],
+      [
+        "confidenceCheck",
+        {
+          "branch": [
+            {
+              "when": "低置信",
+              "track": [
+                "lowConfidenceHandoff"
+              ]
+            },
+            {
+              "when": "高置信",
+              "track": [
+                "supportReply"
+              ]
+            }
+          ],
+          "merge": false
+        }
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "crewai@1"
+          ],
+          "memory": [
+            "mem0@1"
+          ],
+          "tools": [
+            "mcp@1"
+          ]
+        }
+      },
+      "langfuse@1"
+    ],
+    "bypass": [
+      "support-route@1",
+      "confidenceCheck"
+    ],
+    "extensions": [
+      {
+        "when": "处理前还必须识别不安全内容",
+        "rule": {
+          "kind": "before",
+          "first": "contentSafety",
+          "then": "confidenceCheck"
+        }
+      }
+    ]
+  },
+  {
+    "ontology": {
+      "v": 1,
+      "id": "code-review@1",
+      "title": "代码审查 · 评测可追溯",
+      "facts": [
+        {
+          "id": "scenario",
+          "text": "助手读取代码差异并输出审查意见。审查需要有回归评测和可定位错误的执行轨迹。",
+          "source": {
+            "ref": "本关题面",
+            "quote": "助手读取代码差异并输出审查意见。审查需要有回归评测和可定位错误的执行轨迹。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "review",
+          "label": "读取差异并提出审查意见",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "codeReview"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "助手读取代码差异并输出审查意见。审查需要有回归评测和可定位错误的执行轨迹。"
+          }
+        },
+        {
+          "id": "eval",
+          "label": "用样例做回归评测",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "reviewEvaluation"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "助手读取代码差异并输出审查意见。审查需要有回归评测和可定位错误的执行轨迹。"
+          }
+        },
+        {
+          "id": "trace",
+          "label": "可定位失败的审查执行轨迹",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "has",
+            "capability": "trace"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "助手读取代码差异并输出审查意见。审查需要有回归评测和可定位错误的执行轨迹。"
+          }
+        }
+      ]
+    },
+    "plans": [
+      [
+        "codeReview",
+        "reviewEvaluation",
+        "trace"
+      ],
+      [
+        {
+          "agent": {
+            "runtime": [
+              "workspaceAgent"
+            ],
+            "tools": [
+              "codeReview",
+              "reviewEvaluation",
+              "trace"
+            ]
+          }
+        }
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "crewai@1"
+          ],
+          "memory": [
+            "mem0@1"
+          ],
+          "tools": [
+            "mcp@1"
+          ]
+        }
+      },
+      "ragas@1"
+    ],
+    "bypass": [
+      "codeReview",
+      "trace"
+    ],
+    "extensions": [
+      {
+        "when": "团队还要求把遥测接入统一的标准采集管道",
+        "rule": {
+          "kind": "has",
+          "capability": "standardTelemetry"
+        }
+      }
+    ]
+  },
+  {
+    "ontology": {
+      "v": 1,
+      "id": "simple-chain@1",
+      "title": "一把小刀 · 固定 CSV 转换",
+      "facts": [
+        {
+          "id": "scenario",
+          "text": "把固定列的 CSV 校验后转换成 JSON，再输出结果。列固定，流程固定。",
+          "source": {
+            "ref": "本关题面",
+            "quote": "把固定列的 CSV 校验后转换成 JSON，再输出结果。列固定，流程固定。"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "id": "validate",
+          "label": "转换前必须校验列与类型",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "before",
+            "first": "csvValidate",
+            "then": "csvTransform"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "把固定列的 CSV 校验后转换成 JSON，再输出结果。列固定，流程固定。"
+          }
+        },
+        {
+          "id": "output",
+          "label": "输出前必须已完成格式转换",
+          "hard": true,
+          "weight": 1,
+          "rule": {
+            "kind": "before",
+            "first": "csvTransform",
+            "then": "jsonOutput"
+          },
+          "source": {
+            "ref": "本关题面",
+            "quote": "把固定列的 CSV 校验后转换成 JSON，再输出结果。列固定，流程固定。"
+          }
+        }
+      ]
+    },
+    "plans": [
+      [
+        "csvValidate",
+        "csvTransform",
+        "jsonOutput"
+      ]
+    ],
+    "excess": [
+      {
+        "agent": {
+          "runtime": [
+            "langgraph@1"
+          ],
+          "memory": [
+            "mem0@1"
+          ],
+          "tools": [
+            "mcp@1"
+          ]
+        }
+      }
+    ],
+    "bypass": [
+      "csvTransform",
+      "jsonOutput"
+    ],
+    "extensions": [
+      {
+        "when": "输入改成自由文本，输出仍要符合指定结构",
+        "rule": {
+          "kind": "has",
+          "capability": "typedOutput"
+        }
+      }
+    ]
+  }
+]

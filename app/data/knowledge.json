@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "id": "knowledge@1",
+  "title": "制度问答必须给出处",
+  "facts": [
+    {
+      "id": "material",
+      "text": "答复依据来自制度资料，用户需要回查出处。",
+      "source": { "ref": "本轮关卡题面", "quote": "制度问答必须给出处" }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "retrieve",
+      "label": "检索制度资料",
+      "hard": false,
+      "weight": 35,
+      "rule": { "kind": "has", "capability": "retrieve" },
+      "source": { "ref": "本轮关卡题面", "quote": "制度问答必须给出处" }
+    },
+    {
+      "id": "citation",
+      "label": "带出处的答复必须先检索",
+      "hard": true,
+      "weight": 65,
+      "rule": { "kind": "before", "first": "retrieve", "then": "cite" },
+      "source": { "ref": "关卡设计说明 §2", "quote": "两路出处均传到回答" }
+    }
+  ]
+}

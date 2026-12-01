@@ -1,0 +1,86 @@
+name: Component radar
+
+on:
+  schedule:
+    # Day-of-month */4 resets at month boundaries. Use UTC epoch days instead.
+    - cron: '19 7 * * *'
+    - cron: '53 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: component-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RADAR_BRANCH: automation/component-radar
+      BASE_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Decide which checks are due
+        id: cadence
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [[ "$SCHEDULE" == '19 7 * * *' ]]; then
+            if (( $(date -u +%s) / 86400 % 4 == 0 )); then
+              echo 'due=true' >> "$GITHUB_OUTPUT"
+              echo 'args=--releases-only' >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo 'due=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.cadence.outputs.due == 'true'
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v6
+        if: steps.cadence.outputs.due == 'true'
+        with:
+          node-version: 22
+      - name: Refresh catalog and candidate list
+        if: steps.cadence.outputs.due == 'true'
+        env:
+          RADAR_ARGS: ${{ steps.cadence.outputs.args }}
+        run: |
+          export RADAR_REPORT="$RUNNER_TEMP/radar-report.md"
+          bot_email=$(printf '%s+%s@%s' '41898282' 'github-actions[bot]' 'users.noreply.github.com')
+          pr=$(gh pr list --head "$RADAR_BRANCH" --base "$BASE_BRANCH" --state open --json number --jq '.[0].number // empty')
+          remote_ref="refs/heads/$RADAR_BRANCH"
+          if [[ -n "$(git ls-remote --heads origin "$remote_ref")" ]]; then
+            git fetch origin "$remote_ref:refs/remotes/origin/$RADAR_BRANCH"
+            if [[ "$(git log -1 --format=%ae "origin/$RADAR_BRANCH")" != "$bot_email" ]]; then
+              echo 'The radar branch has a non-automation commit. Review it before rerunning.'
+              exit 1
+            fi
+            if [[ -n "$pr" ]] && git cat-file -e "origin/$RADAR_BRANCH:app/data/radar-candidates.json"; then
+              git show "origin/$RADAR_BRANCH:app/data/radar-candidates.json" > "$RUNNER_TEMP/radar-pending.json"
+              export RADAR_PENDING_CANDIDATES="$RUNNER_TEMP/radar-pending.json"
+            fi
+          fi
+          node scripts/radar.mjs ${RADAR_ARGS:+"$RADAR_ARGS"}
+          git add -- app/data/catalog.json
+          if [[ -f app/data/radar-candidates.json ]]; then
+            git add -- app/data/radar-candidates.json
+          fi
+          if git diff --cached --quiet; then
+            if [[ -n "$pr" ]]; then
+              gh pr close "$pr" --comment 'The catalog and candidate list now match the default branch.'
+            fi
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email="$bot_email" commit -m 'chore: refresh component radar'
+          git push --force-with-lease origin "HEAD:refs/heads/$RADAR_BRANCH"
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" --body-file "$RADAR_REPORT"
+          else
+            gh pr create --base "$BASE_BRANCH" --head "$RADAR_BRANCH" --title 'chore: refresh component radar' --body-file "$RADAR_REPORT"
+          fi

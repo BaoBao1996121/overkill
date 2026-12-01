@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.playwright-cli/
+coverage/
+.vite/
+*.local
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.DS_Store
+Thumbs.db

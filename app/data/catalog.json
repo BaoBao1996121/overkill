@@ -1,0 +1,3216 @@
+[
+  {
+    "v": 1,
+    "id": "retrieve@1",
+    "name": "制度检索",
+    "description": "从制度资料中检索相关片段，保留来源标识。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "retrieve"
+    ],
+    "triggers": {
+      "retrieve": [
+        "制度检索",
+        "检索",
+        "查找制度",
+        "查阅制度",
+        "查询知识库",
+        "搜寻资料",
+        "retrieve",
+        "retrieval",
+        "search policies",
+        "look up policies"
+      ]
+    },
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/retrieval",
+      "note": "向量库搜索返回命中文本、文件标识和相关度分数。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "category": "step",
+    "summary": "从制度资料中检索相关片段，保留来源标识。",
+    "fit": [
+      "制度或知识库问答需要召回来源明确的片段。"
+    ],
+    "avoid": [
+      "问题能从结构化数据精准查到时，优先使用查单等确定性查询。"
+    ],
+    "pairs": [
+      "cite@1",
+      "bge-reranker@1"
+    ],
+    "conflicts": [],
+    "complexity": 1
+  },
+  {
+    "v": 1,
+    "id": "cite@1",
+    "name": "带引用生成",
+    "description": "根据已有来源生成答复，并在答复里标出文件出处。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "cite"
+    ],
+    "triggers": {
+      "cite": [
+        "出处",
+        "引用",
+        "来源",
+        "引证",
+        "cite",
+        "citation",
+        "citations",
+        "sources",
+        "source references",
+        "制度来源",
+        "注明来源"
+      ]
+    },
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/tools-file-search",
+      "note": "官方输出示例带 file_citation 文件引用。关卡另外检查前置检索。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "category": "step",
+    "summary": "根据已有来源生成答复，并在答复里标出文件出处。",
+    "fit": [
+      "答复必须给出处或可以回溯到制度条目。"
+    ],
+    "avoid": [
+      "没有可用来源，或业务只需要返回原记录。"
+    ],
+    "pairs": [
+      "retrieve@1",
+      "ragas@1"
+    ],
+    "conflicts": [],
+    "complexity": 1
+  },
+  {
+    "v": 1,
+    "id": "lookup@1",
+    "name": "查单工具",
+    "description": "通过订单 ID 查询订单状态和详情。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "lookup"
+    ],
+    "triggers": {
+      "lookup": [
+        "查单",
+        "查订单",
+        "查询订单",
+        "查看订单",
+        "查询客户订单状态",
+        "查阅订单",
+        "查询客户的订单",
+        "lookup",
+        "look up orders",
+        "order lookup",
+        "check order status",
+        "query orders"
+      ]
+    },
+    "evidence": {
+      "url": "https://shopify.dev/docs/api/admin-graphql/latest/queries/order",
+      "note": "Shopify Admin GraphQL 的 order 查询可按 ID 读取订单。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "category": "step",
+    "summary": "通过订单 ID 查询订单状态和详情。",
+    "fit": [
+      "调用只读接口按订单号查看订单状态与详情。"
+    ],
+    "avoid": [
+      "需要创建、取消订单或退款等会改变业务状态的动作。"
+    ],
+    "pairs": [
+      "refund-advice@1",
+      "approve@1"
+    ],
+    "conflicts": [],
+    "complexity": 1
+  },
+  {
+    "v": 1,
+    "id": "approve@1",
+    "name": "人工审批",
+    "description": "通过审批后继续执行，拒绝则结束该退款流程。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "approve"
+    ],
+    "triggers": {
+      "approve": [
+        "审批",
+        "批准",
+        "复核",
+        "审核",
+        "审批通过",
+        "签核",
+        "approval",
+        "approve",
+        "sign-off",
+        "sign off",
+        "review",
+        "财务主管审批",
+        "主管审批"
+      ]
+    },
+    "evidence": {
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+      "note": "官方审批示例用 interrupt 暂停，按人工批准或拒绝决定后续路由。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "category": "step",
+    "summary": "通过审批后继续执行，拒绝则结束该退款流程。",
+    "fit": [
+      "退款等写操作前需要人工确认，且拒绝后应有明确路径。"
+    ],
+    "avoid": [
+      "动作可逆、风险低，且已有确定性规则足够决策。"
+    ],
+    "pairs": [
+      "lookup@1",
+      "refund@1"
+    ],
+    "conflicts": [],
+    "complexity": 2
+  },
+  {
+    "v": 1,
+    "id": "refund@1",
+    "name": "执行资金操作",
+    "description": "提交受审批约束的资金操作，例如售后退款或报销付款。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "refund",
+      "pay"
+    ],
+    "triggers": {
+      "refund": [
+        "退款",
+        "退还款项",
+        "退费",
+        "refund",
+        "refunds",
+        "reimburse",
+        "reimbursement"
+      ],
+      "pay": [
+        "付款",
+        "支付报销",
+        "支付款项",
+        "出款",
+        "pay",
+        "payment",
+        "disbursement"
+      ]
+    },
+    "evidence": {
+      "url": "https://shopify.dev/docs/api/admin-graphql/latest/mutations/refundCreate",
+      "note": "Shopify Admin GraphQL 提供 refundCreate 退款写操作。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "category": "step",
+    "summary": "提交受审批约束的资金操作，例如售后退款或报销付款。",
+    "fit": [
+      "审批完成后，流程明确需要调用退款接口执行。",
+      "付款前须经过人工审批，且必须保留执行记录。"
+    ],
+    "avoid": [
+      "权限只允许提出建议，或无法确认审批与重复提交的处理方式。"
+    ],
+    "pairs": [
+      "lookup@1",
+      "approve@1"
+    ],
+    "conflicts": [],
+    "complexity": 2
+  },
+  {
+    "v": 1,
+    "id": "refund-advice@1",
+    "name": "退款建议",
+    "description": "根据订单信息生成建议，供客服决定后续动作。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "refundAdvice"
+    ],
+    "triggers": {
+      "refundAdvice": [
+        "退款建议",
+        "退费建议",
+        "建议退款",
+        "建议退费",
+        "refund advice",
+        "refund recommendation",
+        "recommend a refund"
+      ]
+    },
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/text",
+      "note": "文本生成接口可以按输入生成建议；此组件只使用文本输出。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "category": "step",
+    "summary": "根据订单信息生成建议，供客服决定后续动作。",
+    "fit": [
+      "要给客服判断依据，实际决定由客服或审批节点作出。"
+    ],
+    "avoid": [
+      "用户要求完成退款，且系统已获得明确授权与审批。"
+    ],
+    "pairs": [
+      "lookup@1"
+    ],
+    "conflicts": [],
+    "complexity": 1
+  },
+  {
+    "v": 1,
+    "id": "guardrail@1",
+    "name": "输入／输出护栏",
+    "description": "在智能体边界校验输入或输出。",
+    "placements": [
+      "guardrails"
+    ],
+    "capabilities": [
+      "validate"
+    ],
+    "triggers": {
+      "validate": [
+        "护栏",
+        "校验输入",
+        "校验输出",
+        "输入校验",
+        "输出校验",
+        "input validation",
+        "output validation",
+        "guardrails"
+      ]
+    },
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/guardrails/",
+      "note": "官方文档描述输入和输出护栏的执行边界。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "category": "step",
+    "summary": "在智能体边界校验输入或输出。",
+    "fit": [
+      "需要对模型输入或输出加一道业务校验。"
+    ],
+    "avoid": [
+      "业务只是固定表单或程序返回，可在现有边界做确定性校验。"
+    ],
+    "pairs": [
+      "openai-agents-sdk@1",
+      "guardrails-ai@1"
+    ],
+    "conflicts": [],
+    "complexity": 2
+  },
+  {
+    "v": 1,
+    "id": "specialist@1",
+    "name": "制度专家（待核）",
+    "description": "由主管调用的单层专家，拟用于生成带出处的答复。",
+    "placements": [
+      "delegate"
+    ],
+    "capabilities": [
+      "cite"
+    ],
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/tools/",
+      "note": "官方文档支持将智能体作为工具调用。此专家的引用输出仍待核。",
+      "verified": false,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    },
+    "triggers": {
+      "cite": [
+        "制度出处",
+        "引用",
+        "policy citation",
+        "citation"
+      ]
+    },
+    "category": "step",
+    "summary": "由主管调用的单层专家，拟用于生成带出处的答复。",
+    "fit": [
+      "架构中由主管把制度问答委派给单层专家，能力仍需验收。"
+    ],
+    "avoid": [
+      "题目要求直接证明有引用的答案，或单条检索生成链已经足够。"
+    ],
+    "pairs": [
+      "retrieve@1"
+    ],
+    "conflicts": [],
+    "complexity": 3
+  },
+  {
+    "v": 1,
+    "id": "langgraph@1",
+    "name": "LangGraph",
+    "category": "orchestration",
+    "summary": "有状态图编排，支持持久化检查点和运行中断后恢复。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "state"
+    ],
+    "triggers": {
+      "state": [
+        "持久状态",
+        "恢复执行",
+        "状态管理",
+        "断点恢复",
+        "state management",
+        "durable execution",
+        "有状态编排",
+        "stateful orchestration",
+        "langgraph"
+      ]
+    },
+    "fit": [
+      "需要跨进程恢复、人工介入或显式循环的智能体流程。"
+    ],
+    "avoid": [
+      "一次模型调用或几步固定的脚本，维护图状态的收益有限。"
+    ],
+    "pairs": [
+      "approve@1",
+      "langsmith@1"
+    ],
+    "conflicts": [
+      "microsoft-agent-framework@1"
+    ],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "note": "官方概览说明持久执行、流式输出与人工介入。",
+      "verified": true,
+      "repository": "https://github.com/langchain-ai/langgraph",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/LICENSE",
+      "release": {
+        "version": "1.2.25",
+        "publishedAt": "2026-12-01",
+        "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25"
+      },
+      "stars": 45663,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "crewai@1",
+    "name": "CrewAI",
+    "category": "orchestration",
+    "summary": "用角色、任务和流程编排多个智能体，也可用 Flow 串联代码步骤。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "roleOrchestration"
+    ],
+    "triggers": {
+      "roleOrchestration": [
+        "角色编排",
+        "多角色协作",
+        "多智能体分工",
+        "role-based orchestration",
+        "multi-agent collaboration",
+        "crewai"
+      ]
+    },
+    "fit": [
+      "研究、写作、复核等角色需要明确分工的长流程。"
+    ],
+    "avoid": [
+      "单智能体能完成的任务，或每一步必须由程序严格决定的流程。"
+    ],
+    "pairs": [
+      "langfuse@1"
+    ],
+    "conflicts": [
+      "microsoft-agent-framework@1"
+    ],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://docs.crewai.com/en/introduction",
+      "note": "官方文档区分基于角色的 Crews 和管理事件与状态的 Flows。",
+      "verified": true,
+      "repository": "https://github.com/crewAIInc/crewAI",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/crewAIInc/crewAI/main/LICENSE",
+      "release": {
+        "version": "1.15.47",
+        "publishedAt": "2026-11-30",
+        "url": "https://github.com/crewAIInc/crewAI/releases/tag/1.15.47"
+      },
+      "stars": 61407,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "microsoft-agent-framework@1",
+    "name": "Microsoft Agent Framework",
+    "category": "orchestration",
+    "summary": "提供 Python 和 .NET 的智能体运行时、图式工作流、检查点和人工介入。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "state"
+    ],
+    "triggers": {
+      "state": [
+        "工作流检查点",
+        "状态持久化",
+        "持久执行",
+        "workflow checkpoint",
+        "durable execution",
+        "microsoft agent framework"
+      ]
+    },
+    "fit": [
+      "现有 .NET 或 Python 服务需要统一编排模型调用、工具和长任务。"
+    ],
+    "avoid": [
+      "局部业务规则能用简单的函数调用表达，或团队无需维护工作流运行时。"
+    ],
+    "pairs": [
+      "approve@1",
+      "otel-genai@1"
+    ],
+    "conflicts": [
+      "langgraph@1",
+      "crewai@1"
+    ],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://github.com/microsoft/agent-framework",
+      "note": "产品维护由旧 AutoGen 转向该框架，版本采用 Python 发布线。",
+      "verified": true,
+      "repository": "https://github.com/microsoft/agent-framework",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/microsoft/agent-framework/main/LICENSE",
+      "release": {
+        "version": "python-1.26.0",
+        "publishedAt": "2026-11-13",
+        "url": "https://github.com/microsoft/agent-framework/releases/tag/python-1.26.0"
+      },
+      "stars": 74,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "llamaindex-workflows@1",
+    "name": "LlamaIndex Workflows",
+    "category": "orchestration",
+    "summary": "用带类型的事件连接 Python 异步步骤，支持事件驱动的工作流。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "eventWorkflow"
+    ],
+    "triggers": {
+      "eventWorkflow": [
+        "事件驱动工作流",
+        "事件编排",
+        "异步工作流",
+        "event-driven workflow",
+        "async workflow",
+        "llamaindex workflows"
+      ]
+    },
+    "fit": [
+      "需要控制检索、重排、生成各步骤，或等待异步事件的 Python 应用。"
+    ],
+    "avoid": [
+      "团队偏好可视化业务编排，或只有一段线性的同步逻辑。"
+    ],
+    "pairs": [
+      "bge-reranker@1",
+      "qdrant@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://developers.llamaindex.ai/python/llamaagents/workflows/",
+      "note": "版本采用 llama-index-workflows 包，星数对应所在的 llama-agents 仓库。",
+      "verified": true,
+      "repository": "https://github.com/run-llama/llama-agents",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/run-llama/llama-agents/main/LICENSE",
+      "release": {
+        "version": "llama-index-workflows@2.26.1",
+        "publishedAt": "2026-10-21",
+        "url": "https://github.com/run-llama/llama-agents/releases/tag/llama-index-workflows%402.26.1"
+      },
+      "stars": 474,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "dify@1",
+    "name": "Dify",
+    "category": "orchestration",
+    "summary": "用可视化节点构建 LLM 工作流、知识库和对话应用。",
+    "placements": [
+      "runtime",
+      "op"
+    ],
+    "capabilities": [
+      "visualLlmFlow"
+    ],
+    "triggers": {
+      "visualLlmFlow": [
+        "可视化大模型编排",
+        "低代码智能体工作流",
+        "知识库工作流",
+        "visual llm workflow",
+        "low-code agent workflow",
+        "dify"
+      ]
+    },
+    "fit": [
+      "产品、业务与开发一起迭代问答或流程原型。"
+    ],
+    "avoid": [
+      "需要细粒度代码审查、自定义运行时，或有多租户分发与授权约束。"
+    ],
+    "pairs": [
+      "ragflow@1",
+      "qdrant@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://github.com/langgenius/dify",
+      "note": "仓库提供应用编排和知识库。Dify 许可证在 Apache 2.0 基础上增加条件。",
+      "verified": true,
+      "repository": "https://github.com/langgenius/dify",
+      "license": "Dify Open Source License（基于 Apache-2.0，含附加条件）",
+      "licenseUrl": "https://raw.githubusercontent.com/langgenius/dify/main/LICENSE",
+      "release": {
+        "version": "1.20.0",
+        "publishedAt": "2026-11-18",
+        "url": "https://github.com/langgenius/dify/releases/tag/1.20.0"
+      },
+      "stars": 162230,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "n8n@1",
+    "name": "n8n",
+    "category": "orchestration",
+    "summary": "用可视化节点、触发器和连接器自动化跨系统业务流程。",
+    "placements": [
+      "runtime",
+      "op"
+    ],
+    "capabilities": [
+      "appAutomation"
+    ],
+    "triggers": {
+      "appAutomation": [
+        "跨应用自动化",
+        "业务流程自动化",
+        "可视化自动化",
+        "app automation",
+        "business process automation",
+        "n8n"
+      ]
+    },
+    "fit": [
+      "串联 CRM、通知、Webhook 和审核表单等成熟系统。"
+    ],
+    "avoid": [
+      "核心需求是带复杂状态的模型推理，或产品计划对外提供 n8n 托管服务。"
+    ],
+    "pairs": [
+      "approve@1",
+      "openai-function-calling@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://docs.n8n.io/",
+      "note": "仓库按文件区分社区和企业许可。版本采用 npm latest 稳定发行线。",
+      "verified": true,
+      "repository": "https://github.com/n8n-io/n8n",
+      "license": "Sustainable Use License / n8n Enterprise License",
+      "licenseUrl": "https://raw.githubusercontent.com/n8n-io/n8n/master/LICENSE.md",
+      "release": {
+        "version": "n8n@2.49.9",
+        "publishedAt": "2026-11-30",
+        "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.9"
+      },
+      "stars": 212735,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "openai-agents-sdk@1",
+    "name": "OpenAI Agents SDK",
+    "category": "agent-sdk",
+    "summary": "提供 Python 智能体循环、工具、交接、护栏与追踪。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "agentHandoff"
+    ],
+    "triggers": {
+      "agentHandoff": [
+        "智能体交接",
+        "转交智能体",
+        "代理移交",
+        "agent handoff",
+        "agent routing",
+        "openai agents sdk"
+      ]
+    },
+    "fit": [
+      "围绕 OpenAI API 构建工具型或分流客服智能体。"
+    ],
+    "avoid": [
+      "需要自己掌握每一步业务状态和调度，或一轮 API 调用已够用。"
+    ],
+    "pairs": [
+      "openai-function-calling@1",
+      "guardrail@1"
+    ],
+    "conflicts": [
+      "claude-agent-sdk@1"
+    ],
+    "complexity": 2,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "版本、许可与星数对应 Python SDK。",
+      "verified": true,
+      "repository": "https://github.com/openai/openai-agents-python",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/openai/openai-agents-python/main/LICENSE",
+      "release": {
+        "version": "v0.26.1",
+        "publishedAt": "2026-11-30",
+        "url": "https://github.com/openai/openai-agents-python/releases/tag/v0.26.1"
+      },
+      "stars": 30972,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "claude-agent-sdk@1",
+    "name": "Claude Agent SDK",
+    "category": "agent-sdk",
+    "summary": "封装 Claude 的智能体循环、会话和文件等工作区工具，通过钩子约束行为。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "workspaceAgent"
+    ],
+    "triggers": {
+      "workspaceAgent": [
+        "工作区智能体",
+        "工作区代理",
+        "项目工作区自动化",
+        "workspace agent",
+        "workspace automation",
+        "claude agent sdk"
+      ]
+    },
+    "fit": [
+      "智能体需要读取项目资料、跨步骤维护会话和处理产物。"
+    ],
+    "avoid": [
+      "只需要一次文本生成，或没有条件为工作区工具建立权限边界。"
+    ],
+    "pairs": [
+      "agent-skills@1",
+      "mcp@1"
+    ],
+    "conflicts": [
+      "openai-agents-sdk@1"
+    ],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://github.com/anthropics/claude-agent-sdk-python",
+      "note": "版本、许可与星数对应 Python SDK。SDK 许可与模型服务条款分别适用。",
+      "verified": true,
+      "repository": "https://github.com/anthropics/claude-agent-sdk-python",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/anthropics/claude-agent-sdk-python/main/LICENSE",
+      "release": {
+        "version": "v0.2.189",
+        "publishedAt": "2026-11-25",
+        "url": "https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.189"
+      },
+      "stars": 8680,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "google-adk@1",
+    "name": "Google ADK",
+    "category": "agent-sdk",
+    "summary": "用 Python 组合顺序、并行和循环智能体，并接入模型、会话和工具。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "agentComposition"
+    ],
+    "triggers": {
+      "agentComposition": [
+        "智能体组合",
+        "层级智能体",
+        "组合式智能体",
+        "agent composition",
+        "hierarchical agents",
+        "google adk"
+      ]
+    },
+    "fit": [
+      "团队需要可重用的智能体组合，或已采用 Gemini 和 Google Cloud。"
+    ],
+    "avoid": [
+      "单流程无需模型挑选工具，也没有会话、组合或部署集成需求。"
+    ],
+    "pairs": [
+      "a2a@1",
+      "otel-genai@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://adk.dev/",
+      "note": "版本和星数对应 Python 实现，文档列出预置的工作流智能体。",
+      "verified": true,
+      "repository": "https://github.com/google/adk-python",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/google/adk-python/main/LICENSE",
+      "release": {
+        "version": "v2.15.1",
+        "publishedAt": "2026-11-25",
+        "url": "https://github.com/google/adk-python/releases/tag/v2.15.1"
+      },
+      "stars": 22466,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "pydantic-ai@1",
+    "name": "Pydantic AI",
+    "category": "agent-sdk",
+    "summary": "利用 Python 类型、依赖注入和输出校验构建智能体。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "typedOutput"
+    ],
+    "triggers": {
+      "typedOutput": [
+        "类型化输出",
+        "结构化输出",
+        "输出类型校验",
+        "typed output",
+        "structured output",
+        "pydantic ai"
+      ]
+    },
+    "fit": [
+      "系统需要结构化模型结果直接进入有类型的下游业务代码。"
+    ],
+    "avoid": [
+      "只做开放式聊天，或需要非 Python 运行时和可视化搭建。"
+    ],
+    "pairs": [
+      "guardrails-ai@1",
+      "otel-genai@1"
+    ],
+    "conflicts": [],
+    "complexity": 2,
+    "evidence": {
+      "url": "https://ai.pydantic.dev/",
+      "note": "官方文档展示类型安全输出、依赖注入和多模型支持。",
+      "verified": true,
+      "repository": "https://github.com/pydantic/pydantic-ai",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/pydantic/pydantic-ai/main/LICENSE",
+      "release": {
+        "version": "v2.77.0",
+        "publishedAt": "2026-11-27",
+        "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0"
+      },
+      "stars": 21482,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "smolagents@1",
+    "name": "smolagents",
+    "category": "agent-sdk",
+    "summary": "提供轻量智能体循环，支持代码形式或结构化形式的工具调用。",
+    "placements": [
+      "runtime"
+    ],
+    "capabilities": [
+      "codeAgent"
+    ],
+    "triggers": {
+      "codeAgent": [
+        "代码智能体",
+        "代码调用智能体",
+        "代码工具调用",
+        "code agent",
+        "code-based tool calling",
+        "smolagents"
+      ]
+    },
+    "fit": [
+      "需要用少量代码做受限的工具链或数据分析原型。"
+    ],
+    "avoid": [
+      "环境不允许模型生成的代码在受控执行器中运行，或需要完整持久化调度。"
+    ],
+    "pairs": [
+      "mcp@1",
+      "inspect-ai@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://huggingface.co/docs/smolagents/index",
+      "note": "仓库持续更新，正式版本与 PyPI 一致。按所选执行后端配置权限。",
+      "verified": true,
+      "repository": "https://github.com/huggingface/smolagents",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/huggingface/smolagents/main/LICENSE",
+      "release": {
+        "version": "v1.26.0",
+        "publishedAt": "2026-05-29",
+        "url": "https://github.com/huggingface/smolagents/releases/tag/v1.26.0"
+      },
+      "stars": 30616,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "mem0@1",
+    "name": "Mem0",
+    "category": "memory",
+    "summary": "从交互中提取用户记忆，并在跨会话使用时检索相关条目。",
+    "placements": [
+      "memory"
+    ],
+    "capabilities": [
+      "memory"
+    ],
+    "triggers": {
+      "memory": [
+        "跨会话记忆",
+        "用户记忆",
+        "长期记忆",
+        "cross-session memory",
+        "long-term memory",
+        "persistent user memory",
+        "mem0"
+      ]
+    },
+    "fit": [
+      "需要保存用户偏好、稳定事实和跨会话个性化。"
+    ],
+    "avoid": [
+      "需求仅是当前会话历史，存整段对话或数据库字段即可。"
+    ],
+    "pairs": [
+      "qdrant@1",
+      "langgraph@1"
+    ],
+    "conflicts": [
+      "openviking@1",
+      "letta-code@1"
+    ],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://docs.mem0.ai/open-source/overview",
+      "note": "版本采用 mem0ai Python 包，仓库包含多语言实现。",
+      "verified": true,
+      "repository": "https://github.com/mem0ai/mem0",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/mem0ai/mem0/main/LICENSE",
+      "release": {
+        "version": "2.2.1",
+        "publishedAt": "2026-09-25",
+        "url": "https://pypi.org/project/mem0ai/2.2.1/"
+      },
+      "stars": 69870,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "letta-code@1",
+    "name": "Letta Code",
+    "category": "memory",
+    "summary": "带持久记忆的编码智能体，可在跨任务和会话中读写记忆块。",
+    "placements": [
+      "memory"
+    ],
+    "capabilities": [
+      "memory"
+    ],
+    "triggers": {
+      "memory": [
+        "持久记忆块",
+        "编码记忆",
+        "长期记忆",
+        "persistent memory blocks",
+        "coding memory",
+        "long-term memory",
+        "letta code"
+      ]
+    },
+    "fit": [
+      "同一代码库需要反复使用团队约定、项目上下文和既有经验。"
+    ],
+    "avoid": [
+      "消费端只想调用独立、通用的记忆 API，或只保存一次任务的上下文。"
+    ],
+    "pairs": [
+      "agent-skills@1"
+    ],
+    "conflicts": [
+      "mem0@1",
+      "openviking@1"
+    ],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://github.com/letta-ai/letta-code",
+      "note": "采用维护中的编码智能体项目。旧 Letta V1 服务端保留作历史参考。",
+      "verified": true,
+      "repository": "https://github.com/letta-ai/letta-code",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/letta-ai/letta-code/main/LICENSE",
+      "release": {
+        "version": "v0.34.77",
+        "publishedAt": "2026-11-30",
+        "url": "https://github.com/letta-ai/letta-code/releases/tag/v0.34.77"
+      },
+      "stars": 3946,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "graphiti@1",
+    "name": "Graphiti（Zep）",
+    "category": "memory",
+    "summary": "把事件构造成带时间属性的知识图谱，可查询事实变化与关系。",
+    "placements": [
+      "memory",
+      "tools"
+    ],
+    "capabilities": [
+      "temporalMemory"
+    ],
+    "triggers": {
+      "temporalMemory": [
+        "时序记忆",
+        "时序知识图谱",
+        "事实有效时间",
+        "temporal memory",
+        "temporal knowledge graph",
+        "graphiti"
+      ]
+    },
+    "fit": [
+      "需要区分当前与历史事实，或保留多来源关系随时间变化的过程。"
+    ],
+    "avoid": [
+      "只存简单偏好，没有时间语义，或不愿维护图数据库。"
+    ],
+    "pairs": [
+      "langgraph@1",
+      "ragflow@1"
+    ],
+    "conflicts": [],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://github.com/getzep/graphiti",
+      "note": "版本采用 Graphiti 核心库的发行线，区别于它的 MCP 服务和 Zep 托管产品。",
+      "verified": true,
+      "repository": "https://github.com/getzep/graphiti",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/getzep/graphiti/main/LICENSE",
+      "release": {
+        "version": "v0.32.1",
+        "publishedAt": "2026-11-24",
+        "url": "https://github.com/getzep/graphiti/releases/tag/v0.32.1"
+      },
+      "stars": 33224,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "openviking@1",
+    "name": "OpenViking",
+    "category": "memory",
+    "summary": "将记忆、资源和技能组织在分层目录中，按需展开上下文。",
+    "placements": [
+      "memory",
+      "tools"
+    ],
+    "capabilities": [
+      "memory"
+    ],
+    "triggers": {
+      "memory": [
+        "分层上下文",
+        "目录式记忆",
+        "长期记忆",
+        "hierarchical context",
+        "filesystem memory",
+        "long-term memory",
+        "openviking"
+      ]
+    },
+    "fit": [
+      "智能体要管理跨任务材料、长期资料和技能，并分层加载上下文。"
+    ],
+    "avoid": [
+      "业务只需少量离散记忆字段，或已有上下文管理层满足需要。"
+    ],
+    "pairs": [
+      "agent-skills@1",
+      "mcp@1"
+    ],
+    "conflicts": [
+      "mem0@1",
+      "letta-code@1"
+    ],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://github.com/volcengine/OpenViking",
+      "note": "官方仓库描述文件系统范式与分层上下文加载，许可按仓库文本。",
+      "verified": true,
+      "repository": "https://github.com/volcengine/OpenViking",
+      "license": "GNU AGPL v3",
+      "licenseUrl": "https://raw.githubusercontent.com/volcengine/OpenViking/main/LICENSE",
+      "release": {
+        "version": "v0.5.7",
+        "publishedAt": "2026-12-01",
+        "url": "https://github.com/volcengine/OpenViking/releases/tag/v0.5.7"
+      },
+      "stars": 43101,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "ragflow@1",
+    "name": "RAGFlow",
+    "category": "retrieval",
+    "summary": "提供文档解析、分块和检索，适合把复杂文档接入 RAG。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "retrieve"
+    ],
+    "triggers": {
+      "retrieve": [
+        "文档解析检索",
+        "文档问答检索",
+        "检索",
+        "document retrieval",
+        "rag pipeline",
+        "ragflow"
+      ]
+    },
+    "fit": [
+      "资料含表格、扫描件或复杂布局，需要统一的索引与检索流水线。"
+    ],
+    "avoid": [
+      "数据主要来自结构化数据库，或简单关键词检索已经达到目标。"
+    ],
+    "pairs": [
+      "bge-reranker@1",
+      "cite@1"
+    ],
+    "conflicts": [],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://github.com/infiniflow/ragflow",
+      "note": "官方仓库说明文档解析和检索能力。引用生成可通过独立步骤验证。",
+      "verified": true,
+      "repository": "https://github.com/infiniflow/ragflow",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/infiniflow/ragflow/main/LICENSE",
+      "release": {
+        "version": "v1.0.0",
+        "publishedAt": "2026-11-06",
+        "url": "https://github.com/infiniflow/ragflow/releases/tag/v1.0.0"
+      },
+      "stars": 95009,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "qdrant@1",
+    "name": "Qdrant",
+    "category": "retrieval",
+    "summary": "提供带元数据过滤的向量查询，支持稠密、稀疏和混合检索。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "vectorSearch"
+    ],
+    "triggers": {
+      "vectorSearch": [
+        "向量检索",
+        "相似度搜索",
+        "向量相似检索",
+        "vector search",
+        "similarity search",
+        "qdrant"
+      ]
+    },
+    "fit": [
+      "需要独立运行的向量服务并按租户、类别或标签过滤。"
+    ],
+    "avoid": [
+      "已有 PostgreSQL 并且数据量和延迟要求适合用 pgvector。"
+    ],
+    "pairs": [
+      "bge-reranker@1",
+      "mem0@1"
+    ],
+    "conflicts": [
+      "milvus@1",
+      "pgvector@1",
+      "weaviate@1"
+    ],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://qdrant.tech/documentation/",
+      "note": "官方文档列出向量类型和查询接口。星数对应服务端仓库。",
+      "verified": true,
+      "repository": "https://github.com/qdrant/qdrant",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/qdrant/qdrant/master/LICENSE",
+      "release": {
+        "version": "v1.20.3",
+        "publishedAt": "2026-12-01",
+        "url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.3"
+      },
+      "stars": 35818,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "milvus@1",
+    "name": "Milvus",
+    "category": "retrieval",
+    "summary": "向量数据库，提供多种索引与单机或分布式部署方式。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "vectorSearch"
+    ],
+    "triggers": {
+      "vectorSearch": [
+        "向量检索",
+        "向量相似检索",
+        "分布式向量搜索",
+        "vector search",
+        "distributed vector search",
+        "milvus"
+      ]
+    },
+    "fit": [
+      "数据量和吞吐需要独立扩缩容，并有人维护向量服务。"
+    ],
+    "avoid": [
+      "中小数据集、低流量，或希望尽量减少服务和部署依赖。"
+    ],
+    "pairs": [
+      "bge-reranker@1",
+      "ragas@1"
+    ],
+    "conflicts": [
+      "qdrant@1",
+      "pgvector@1",
+      "weaviate@1"
+    ],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://milvus.io/docs",
+      "note": "官方文档描述单机和分布式方式。版本对应 Milvus 服务端。",
+      "verified": true,
+      "repository": "https://github.com/milvus-io/milvus",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/milvus-io/milvus/master/LICENSE",
+      "release": {
+        "version": "v3.0.7",
+        "publishedAt": "2026-11-30",
+        "url": "https://github.com/milvus-io/milvus/releases/tag/v3.0.7"
+      },
+      "stars": 46777,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "pgvector@1",
+    "name": "pgvector",
+    "category": "retrieval",
+    "summary": "PostgreSQL 的向量扩展，支持精确近邻与 HNSW、IVFFlat 索引。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "vectorSearch"
+    ],
+    "triggers": {
+      "vectorSearch": [
+        "向量检索",
+        "数据库向量检索",
+        "向量近邻",
+        "vector search",
+        "postgres vector search",
+        "pgvector"
+      ]
+    },
+    "fit": [
+      "向量与现有关系数据同库，查询需要关联表、事务或 SQL 过滤。"
+    ],
+    "avoid": [
+      "独立向量负载已经明显影响主库，或需要专用分布式索引能力。"
+    ],
+    "pairs": [
+      "bge-reranker@1",
+      "mem0@1"
+    ],
+    "conflicts": [
+      "qdrant@1",
+      "milvus@1",
+      "weaviate@1"
+    ],
+    "complexity": 2,
+    "evidence": {
+      "url": "https://github.com/pgvector/pgvector",
+      "note": "版本采用 PostgreSQL 扩展的官方变更记录。",
+      "verified": true,
+      "repository": "https://github.com/pgvector/pgvector",
+      "license": "PostgreSQL License",
+      "licenseUrl": "https://raw.githubusercontent.com/pgvector/pgvector/master/LICENSE",
+      "release": {
+        "version": "v0.8.7",
+        "publishedAt": "2026-10-01",
+        "url": "https://raw.githubusercontent.com/pgvector/pgvector/v0.8.7/CHANGELOG.md"
+      },
+      "stars": 23891,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "weaviate@1",
+    "name": "Weaviate",
+    "category": "retrieval",
+    "summary": "对象和向量一体存储，支持向量、关键词及混合查询。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "vectorSearch"
+    ],
+    "triggers": {
+      "vectorSearch": [
+        "向量检索",
+        "向量关键词混合检索",
+        "对象向量搜索",
+        "vector search",
+        "hybrid vector search",
+        "weaviate"
+      ]
+    },
+    "fit": [
+      "检索需要融合语义相似度、关键词和对象属性过滤。"
+    ],
+    "avoid": [
+      "固定小型知识库只需低维护开销的现有数据库，或不需要混合检索。"
+    ],
+    "pairs": [
+      "bge-reranker@1",
+      "ragas@1"
+    ],
+    "conflicts": [
+      "pgvector@1",
+      "qdrant@1",
+      "milvus@1"
+    ],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://docs.weaviate.io/weaviate",
+      "note": "仓库按目录区分 BSD-3-Clause 与 Weaviate License。",
+      "verified": true,
+      "repository": "https://github.com/weaviate/weaviate",
+      "license": "BSD-3-Clause / Weaviate License",
+      "licenseUrl": "https://raw.githubusercontent.com/weaviate/weaviate/main/LICENSE",
+      "release": {
+        "version": "v1.41.0",
+        "publishedAt": "2026-11-23",
+        "url": "https://github.com/weaviate/weaviate/releases/tag/v1.41.0"
+      },
+      "stars": 16975,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "bge-reranker@1",
+    "name": "BGE Reranker（FlagEmbedding）",
+    "category": "retrieval",
+    "summary": "对召回的查询与候选文本逐对打分，重新排序后交给生成环节。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "rerank"
+    ],
+    "triggers": {
+      "rerank": [
+        "重排",
+        "重排序",
+        "相关性排序",
+        "rerank",
+        "reranking",
+        "cross-encoder reranking",
+        "bge reranker"
+      ]
+    },
+    "fit": [
+      "候选已有一定召回率，但需要改善前几条结果的相关性。"
+    ],
+    "avoid": [
+      "只有少量候选，或额外模型调用的延迟和成本超过收益。"
+    ],
+    "pairs": [
+      "retrieve@1",
+      "qdrant@1",
+      "cite@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://huggingface.co/BAAI/bge-reranker-v2-m3",
+      "note": "版本、星数和代码许可对应 FlagEmbedding；模型权重的许可见模型卡。",
+      "verified": true,
+      "repository": "https://github.com/FlagOpen/FlagEmbedding",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/FlagOpen/FlagEmbedding/master/LICENSE",
+      "release": {
+        "version": "v1.4.2",
+        "publishedAt": "2026-08-24",
+        "url": "https://github.com/FlagOpen/FlagEmbedding/releases/tag/v1.4.2"
+      },
+      "stars": 12378,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "mcp@1",
+    "name": "MCP",
+    "category": "tool-protocol",
+    "summary": "为应用连接外部工具、资源和提示模板提供统一协议。",
+    "placements": [
+      "tools"
+    ],
+    "capabilities": [
+      "mcp"
+    ],
+    "triggers": {
+      "mcp": [
+        "模型上下文协议",
+        "统一工具协议",
+        "工具服务器",
+        "model context protocol",
+        "mcp server",
+        "mcp"
+      ]
+    },
+    "fit": [
+      "多个客户端需要重复接入同一组现成工具或资源。"
+    ],
+    "avoid": [
+      "单应用只有少量固定函数，直接调用更简单。"
+    ],
+    "pairs": [
+      "openai-agents-sdk@1",
+      "claude-agent-sdk@1",
+      "a2a@1"
+    ],
+    "conflicts": [],
+    "complexity": 2,
+    "evidence": {
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/",
+      "note": "版本采用规范发布日期；项目许可正在由 MIT 向 Apache-2.0 迁移，文档另有条款。",
+      "verified": true,
+      "repository": "https://github.com/modelcontextprotocol/modelcontextprotocol",
+      "license": "MIT / Apache-2.0（迁移中），非规范文档 CC-BY-4.0",
+      "licenseUrl": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/LICENSE",
+      "release": {
+        "version": "2026-07-28",
+        "publishedAt": "2026-07-28",
+        "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/releases/tag/2026-07-28"
+      },
+      "stars": 9804,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "openai-function-calling@1",
+    "name": "Function Calling",
+    "category": "tool-protocol",
+    "summary": "模型提出带结构化参数的工具调用，应用负责校验和执行。",
+    "placements": [
+      "tools"
+    ],
+    "capabilities": [
+      "functionCalling"
+    ],
+    "triggers": {
+      "functionCalling": [
+        "函数调用",
+        "结构化函数调用",
+        "模型工具调用",
+        "function calling",
+        "function tool calling",
+        "structured tool call"
+      ]
+    },
+    "fit": [
+      "本应用直接连接少量明确函数，例如查单、计算或读取业务数据。"
+    ],
+    "avoid": [
+      "多个供应方需要独立共享工具，或需要跨服务发现与会话协议。"
+    ],
+    "pairs": [
+      "lookup@1",
+      "openai-agents-sdk@1"
+    ],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/function-calling",
+      "note": "OpenAI API 官方文档展示参数与调用循环。功能的独立发版、许可和仓库星数待核。",
+      "verified": false,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "a2a@1",
+    "name": "A2A",
+    "category": "tool-protocol",
+    "summary": "通过 Agent Card、消息和任务接口连接独立运行的智能体。",
+    "placements": [
+      "tools"
+    ],
+    "capabilities": [
+      "agentInterop"
+    ],
+    "triggers": {
+      "agentInterop": [
+        "智能体互操作",
+        "智能体间通信",
+        "跨智能体任务",
+        "agent-to-agent protocol",
+        "agent interoperability",
+        "a2a"
+      ]
+    },
+    "fit": [
+      "跨应用或跨团队的智能体需要发现能力并交换任务进度和结果。"
+    ],
+    "avoid": [
+      "单进程内协调函数或单个智能体使用本地工具。"
+    ],
+    "pairs": [
+      "google-adk@1",
+      "mcp@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://a2a-protocol.org/latest/",
+      "note": "版本采用 A2A 规范官方发行线。",
+      "verified": true,
+      "repository": "https://github.com/a2aproject/A2A",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/a2aproject/A2A/main/LICENSE",
+      "release": {
+        "version": "v1.0.1",
+        "publishedAt": "2026-05-28",
+        "url": "https://github.com/a2aproject/A2A/releases/tag/v1.0.1"
+      },
+      "stars": 26769,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "agent-skills@1",
+    "name": "Agent Skills",
+    "category": "tool-protocol",
+    "summary": "以 SKILL.md 为入口封装操作说明、脚本、参考资料和资源。",
+    "placements": [
+      "tools"
+    ],
+    "capabilities": [
+      "agentSkills"
+    ],
+    "triggers": {
+      "agentSkills": [
+        "智能体技能",
+        "技能包",
+        "技能规范",
+        "agent skills",
+        "skill package",
+        "skill specification"
+      ]
+    },
+    "fit": [
+      "需要把同一套业务方法交给多个支持 Skills 的智能体。"
+    ],
+    "avoid": [
+      "只是几个固定函数，或接收方无法加载、审查与执行技能内容。"
+    ],
+    "pairs": [
+      "claude-agent-sdk@1",
+      "openviking@1"
+    ],
+    "conflicts": [],
+    "complexity": 2,
+    "evidence": {
+      "url": "https://agentskills.io/specification",
+      "note": "规范定义 SKILL.md 的目录结构、元数据与按需加载方式。 截至核验日未找到正式版本发布。",
+      "verified": false,
+      "repository": "https://github.com/agentskills/agentskills",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/agentskills/agentskills/main/LICENSE",
+      "release": null,
+      "stars": 27804,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "guardrails-ai@1",
+    "name": "Guardrails AI",
+    "category": "guardrail",
+    "summary": "通过可组合的验证器检查模型输出，并按配置处理失败结果。",
+    "placements": [
+      "guardrails",
+      "op"
+    ],
+    "capabilities": [
+      "validate"
+    ],
+    "triggers": {
+      "validate": [
+        "结构校验",
+        "输出验证器",
+        "输出校验",
+        "output validator",
+        "output validation",
+        "guardrails ai"
+      ]
+    },
+    "fit": [
+      "需要校验结构、字段、格式或应用指定的质量规则。"
+    ],
+    "avoid": [
+      "可用本地 JSON Schema、类型检查和几条确定性规则解决的单一校验。"
+    ],
+    "pairs": [
+      "pydantic-ai@1",
+      "deepeval@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://github.com/guardrails-ai/guardrails",
+      "note": "官方仓库展示验证器和失败处理配置。",
+      "verified": true,
+      "repository": "https://github.com/guardrails-ai/guardrails",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/guardrails-ai/guardrails/main/LICENSE",
+      "release": {
+        "version": "v0.11.0",
+        "publishedAt": "2026-08-14",
+        "url": "https://github.com/guardrails-ai/guardrails/releases/tag/v0.11.0"
+      },
+      "stars": 7658,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "nemo-guardrails@1",
+    "name": "NeMo Guardrails",
+    "category": "guardrail",
+    "summary": "以可编程规则在对话的输入、输出和工具调用环节检查约束。",
+    "placements": [
+      "guardrails",
+      "op"
+    ],
+    "capabilities": [
+      "validate"
+    ],
+    "triggers": {
+      "validate": [
+        "对话护栏",
+        "流程护栏",
+        "输入校验",
+        "dialogue guardrail",
+        "input validation",
+        "nemo guardrails"
+      ]
+    },
+    "fit": [
+      "多轮助手需要统一定义对话边界、模型调用或流程规则。"
+    ],
+    "avoid": [
+      "业务只需要一项本地校验，或团队无需引入规则语言和独立配置。"
+    ],
+    "pairs": [
+      "llama-guard@1",
+      "otel-genai@1"
+    ],
+    "conflicts": [],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://docs.nvidia.com/nemo/guardrails/",
+      "note": "官方文档说明对话与工具调用护栏的可配置执行点。",
+      "verified": true,
+      "repository": "https://github.com/NVIDIA-NeMo/Guardrails",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/NVIDIA-NeMo/Guardrails/develop/LICENSE.md",
+      "release": {
+        "version": "v0.25.0",
+        "publishedAt": "2026-11-19",
+        "url": "https://github.com/NVIDIA-NeMo/Guardrails/releases/tag/v0.25.0"
+      },
+      "stars": 7618,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "llama-guard@1",
+    "name": "Llama Guard 4",
+    "category": "guardrail",
+    "summary": "用安全分类模型检查文本和图像相关交互，给出安全类别。",
+    "placements": [
+      "guardrails",
+      "op"
+    ],
+    "capabilities": [
+      "contentSafety"
+    ],
+    "triggers": {
+      "contentSafety": [
+        "内容安全分类",
+        "内容审核",
+        "安全风险分类",
+        "content moderation",
+        "safety classification",
+        "llama guard"
+      ]
+    },
+    "fit": [
+      "需要在模型边界增加可部署的内容风险分类。"
+    ],
+    "avoid": [
+      "规则较少且可确定地判断，或业务策略与模型的分类体系不一致。"
+    ],
+    "pairs": [
+      "nemo-guardrails@1",
+      "inspect-ai@1"
+    ],
+    "conflicts": [],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://huggingface.co/meta-llama/Llama-Guard-4-12B",
+      "note": "版本与许可对应 Meta 模型，星数对应包含 Llama Guard 的 Purple Llama 仓库。",
+      "verified": true,
+      "repository": "https://github.com/meta-llama/PurpleLlama",
+      "license": "Llama 4 Community License",
+      "licenseUrl": "https://raw.githubusercontent.com/meta-llama/PurpleLlama/main/Llama-Guard4/12B/LICENSE",
+      "release": {
+        "version": "Llama Guard 4 12B",
+        "publishedAt": null,
+        "url": "https://huggingface.co/meta-llama/Llama-Guard-4-12B"
+      },
+      "stars": 4499,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "ragas@1",
+    "name": "Ragas",
+    "category": "evaluation",
+    "summary": "评估 RAG 检索与答案质量，提供忠实度和上下文相关性等指标。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "ragEvaluation"
+    ],
+    "triggers": {
+      "ragEvaluation": [
+        "检索增强评测",
+        "忠实度评测",
+        "检索上下文评测",
+        "rag evaluation",
+        "faithfulness evaluation",
+        "ragas"
+      ]
+    },
+    "fit": [
+      "有固定问答样本，希望分别定位召回问题与生成偏离。"
+    ],
+    "avoid": [
+      "只需要对固定格式和精确字符串做低成本检查。"
+    ],
+    "pairs": [
+      "retrieve@1",
+      "cite@1",
+      "langfuse@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/?h=faithfulness",
+      "note": "官方文档定义 RAG 指标，指标应结合任务样本解释。",
+      "verified": true,
+      "repository": "https://github.com/vibrantlabsai/ragas",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/vibrantlabsai/ragas/main/LICENSE",
+      "release": {
+        "version": "v0.4.4",
+        "publishedAt": "2026-11-14",
+        "url": "https://github.com/vibrantlabsai/ragas/releases/tag/v0.4.4"
+      },
+      "stars": 16492,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "deepeval@1",
+    "name": "DeepEval",
+    "category": "evaluation",
+    "summary": "以 Python 测试组织 LLM 指标和回归样本，可接入 pytest。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "llmEvaluation"
+    ],
+    "triggers": {
+      "llmEvaluation": [
+        "模型回归评测",
+        "大模型评测",
+        "答案质量评测",
+        "llm evaluation",
+        "model regression evaluation",
+        "deepeval"
+      ]
+    },
+    "fit": [
+      "应用团队已使用 Python 测试体系，需要把模型质量纳入 CI。"
+    ],
+    "avoid": [
+      "缺少可代表业务的样本，或确定性的规则检查已足够。"
+    ],
+    "pairs": [
+      "guardrails-ai@1",
+      "langfuse@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://deepeval.com/docs/getting-started",
+      "note": "版本采用 Python 发行包。评判模型的配置应与被测模型分开记录。",
+      "verified": true,
+      "repository": "https://github.com/confident-ai/deepeval",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/confident-ai/deepeval/main/LICENSE.md",
+      "release": {
+        "version": "4.3.6",
+        "publishedAt": "2026-11-25",
+        "url": "https://pypi.org/project/deepeval/4.3.6/"
+      },
+      "stars": 19803,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "promptfoo@1",
+    "name": "promptfoo",
+    "category": "evaluation",
+    "summary": "用配置编排提示词和模型的对比测试，并可在 CI 验证断言。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "promptEvaluation"
+    ],
+    "triggers": {
+      "promptEvaluation": [
+        "提示词评测",
+        "提示回归",
+        "模型对照测试",
+        "prompt evaluation",
+        "prompt regression",
+        "promptfoo"
+      ]
+    },
+    "fit": [
+      "需要汇总模型、提示和参数的对照结果，并跟踪提示回归。"
+    ],
+    "avoid": [
+      "团队只测一个无需模型参与的规则流程，现有测试即可覆盖。"
+    ],
+    "pairs": [
+      "openai-agents-sdk@1",
+      "langfuse@1"
+    ],
+    "conflicts": [],
+    "complexity": 2,
+    "evidence": {
+      "url": "https://www.promptfoo.dev/docs/intro/",
+      "note": "版本采用 npm 的主 CLI 包，区别于同仓库独立发布的辅助 GitHub Actions。",
+      "verified": true,
+      "repository": "https://github.com/promptfoo/promptfoo",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/promptfoo/promptfoo/main/LICENSE",
+      "release": {
+        "version": "0.126.0",
+        "publishedAt": "2026-11-18",
+        "url": "https://github.com/promptfoo/promptfoo/releases/tag/0.126.0"
+      },
+      "stars": 27895,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "inspect-ai@1",
+    "name": "Inspect AI",
+    "category": "evaluation",
+    "summary": "用任务、求解器和评分器组织可复跑的模型或智能体评测。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "agentEvaluation"
+    ],
+    "triggers": {
+      "agentEvaluation": [
+        "智能体评测",
+        "工具使用评测",
+        "任务式评测",
+        "agent evaluation",
+        "tool-use evaluation",
+        "inspect ai"
+      ]
+    },
+    "fit": [
+      "评测包含多轮任务、工具使用、沙箱或可追溯的打分结果。"
+    ],
+    "avoid": [
+      "只需做少量提示词断言，完整评测任务和求解器会增加维护。"
+    ],
+    "pairs": [
+      "smolagents@1",
+      "llama-guard@1"
+    ],
+    "conflicts": [],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://inspect.aisi.org.uk/",
+      "note": "英国 AI Security Institute 的官方评测框架，提供任务、求解器和评分器。",
+      "verified": true,
+      "repository": "https://github.com/UKGovernmentBEIS/inspect_ai",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_ai/main/LICENSE",
+      "release": {
+        "version": "0.3.292",
+        "publishedAt": "2026-11-23",
+        "url": "https://github.com/UKGovernmentBEIS/inspect_ai/releases/tag/0.3.292"
+      },
+      "stars": 3388,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "langfuse@1",
+    "name": "Langfuse",
+    "category": "observability",
+    "summary": "记录 LLM 调用、追踪、耗时与成本，并提供提示管理和评估入口。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "trace"
+    ],
+    "triggers": {
+      "trace": [
+        "模型调用追踪",
+        "链路追踪",
+        "大模型可观测",
+        "llm tracing",
+        "trace observability",
+        "langfuse"
+      ]
+    },
+    "fit": [
+      "需要多模型的端到端追踪，或希望自托管统一观测平台。"
+    ],
+    "avoid": [
+      "业务只有少量模型调用、现有日志已够，或无力维护平台和数据留存。"
+    ],
+    "pairs": [
+      "ragas@1",
+      "otel-genai@1"
+    ],
+    "conflicts": [
+      "langsmith@1",
+      "phoenix@1"
+    ],
+    "complexity": 4,
+    "evidence": {
+      "url": "https://langfuse.com/docs/observability/overview",
+      "note": "版本对应平台。代码许可按仓库基础部分和企业目录区分。",
+      "verified": true,
+      "repository": "https://github.com/langfuse/langfuse",
+      "license": "MIT / Langfuse Enterprise License",
+      "licenseUrl": "https://raw.githubusercontent.com/langfuse/langfuse/main/LICENSE",
+      "release": {
+        "version": "v4.90.0",
+        "publishedAt": "2026-11-30",
+        "url": "https://github.com/langfuse/langfuse/releases/tag/v4.90.0"
+      },
+      "stars": 38062,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "langsmith@1",
+    "name": "LangSmith（Python SDK）",
+    "category": "observability",
+    "summary": "在 Python 中采集应用追踪并接入 LangSmith 的评测和调试界面。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "trace"
+    ],
+    "triggers": {
+      "trace": [
+        "模型调用追踪",
+        "运行链路追踪",
+        "链路追踪",
+        "llm tracing",
+        "application tracing",
+        "langsmith"
+      ]
+    },
+    "fit": [
+      "已用 LangChain 或 LangGraph，希望顺着运行轨迹定位问题。"
+    ],
+    "avoid": [
+      "只想沿用已有的 OpenTelemetry 平台，或数据无法发送到所选 LangSmith 部署。"
+    ],
+    "pairs": [
+      "langgraph@1",
+      "ragas@1"
+    ],
+    "conflicts": [
+      "langfuse@1",
+      "phoenix@1"
+    ],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://docs.langchain.com/langsmith/observability",
+      "note": "版本、星数和许可证对应 Python SDK；平台服务条款单独适用。",
+      "verified": true,
+      "repository": "https://github.com/langchain-ai/langsmith-python",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/langchain-ai/langsmith-python/main/LICENSE",
+      "release": {
+        "version": "0.16.3",
+        "publishedAt": "2026-11-29",
+        "url": "https://pypi.org/project/langsmith/0.16.3/"
+      },
+      "stars": 30,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "phoenix@1",
+    "name": "Arize Phoenix",
+    "category": "observability",
+    "summary": "通过 OpenTelemetry 接收模型与检索追踪，支持评测和问题定位。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "trace"
+    ],
+    "triggers": {
+      "trace": [
+        "检索链路追踪",
+        "模型调用追踪",
+        "链路追踪",
+        "llm tracing",
+        "rag tracing",
+        "arize phoenix"
+      ]
+    },
+    "fit": [
+      "希望本地或自托管查看跨框架调用链，并对接已有 OTLP 数据。"
+    ],
+    "avoid": [
+      "只需要通用指标，无需 LLM 调试界面，或分发方式与 ELv2 条款不匹配。"
+    ],
+    "pairs": [
+      "otel-genai@1",
+      "ragas@1"
+    ],
+    "conflicts": [
+      "langfuse@1",
+      "langsmith@1"
+    ],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://arize.com/docs/phoenix",
+      "note": "版本对应 arize-phoenix 主包。许可证以仓库 ELv2 文本为准。",
+      "verified": true,
+      "repository": "https://github.com/Arize-ai/phoenix",
+      "license": "Elastic License 2.0 (ELv2)",
+      "licenseUrl": "https://raw.githubusercontent.com/Arize-ai/phoenix/main/LICENSE",
+      "release": {
+        "version": "arize-phoenix-v22.1.0",
+        "publishedAt": "2026-11-26",
+        "url": "https://github.com/Arize-ai/phoenix/releases/tag/arize-phoenix-v22.1.0"
+      },
+      "stars": 12509,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "otel-genai@1",
+    "name": "OpenTelemetry GenAI",
+    "category": "observability",
+    "summary": "规范模型调用、工具、指标和事件的遥测语义，供采集器与平台共用。",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "standardTelemetry"
+    ],
+    "triggers": {
+      "standardTelemetry": [
+        "生成式人工智能遥测",
+        "生成式 AI 遥测",
+        "语义约定",
+        "genai telemetry",
+        "genai semantic conventions",
+        "opentelemetry genai"
+      ]
+    },
+    "fit": [
+      "服务已使用 OTel，需要跨语言统一模型调用和工具观测字段。"
+    ],
+    "avoid": [
+      "团队没有任何遥测管道且只需交互式查看，或要求所有 GenAI 字段完全稳定。"
+    ],
+    "pairs": [
+      "phoenix@1",
+      "langfuse@1",
+      "google-adk@1"
+    ],
+    "conflicts": [],
+    "complexity": 3,
+    "evidence": {
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+      "note": "版本采用独立 GenAI 语义约定仓库。稳定性以具体约定文档为准。",
+      "verified": true,
+      "repository": "https://github.com/open-telemetry/semantic-conventions-genai",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/LICENSE",
+      "release": {
+        "version": "v0.1.0",
+        "publishedAt": "2026-11-21",
+        "url": "https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0"
+      },
+      "stars": 577,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "policy-search@1",
+    "name": "制度库检索",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "policySearch"
+    ],
+    "triggers": {
+      "policySearch": [
+        "制度库检索",
+        "检索制度库",
+        "policy corpus search"
+      ]
+    },
+    "category": "step",
+    "summary": "从制度库取带来源的候选。",
+    "fit": [
+      "两路检索中的制度来源。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/retrieval",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "case-search@1",
+    "name": "案例库检索",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "caseSearch"
+    ],
+    "triggers": {
+      "caseSearch": [
+        "案例库检索",
+        "检索案例库",
+        "case corpus search"
+      ]
+    },
+    "category": "step",
+    "summary": "从案例库取带来源的候选。",
+    "fit": [
+      "两路检索中的案例来源。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/retrieval",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "source-summary@1",
+    "name": "汇总并标注出处",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "sourceSummary"
+    ],
+    "triggers": {
+      "sourceSummary": [
+        "汇总并标注出处",
+        "双源汇总",
+        "multi-source summary"
+      ]
+    },
+    "category": "step",
+    "summary": "合并两路结果并保留来源。",
+    "fit": [
+      "两路检索都完成后生成答复。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/tools-file-search",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "source-extractive@1",
+    "name": "按来源摘录要点",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "sourceSummary"
+    ],
+    "triggers": {
+      "sourceSummary": [
+        "按来源摘录要点",
+        "汇总并保留来源",
+        "extractive source summary"
+      ]
+    },
+    "category": "step",
+    "summary": "从两路证据中提取要点，合并时保留每条原文的出处。",
+    "fit": [
+      "资料结构相近、适合用摘录代替生成式归纳。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/tools-file-search",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "personal-reply@1",
+    "name": "结合偏好答复",
+    "placements": [
+      "tools",
+      "op"
+    ],
+    "capabilities": [
+      "personalReply"
+    ],
+    "triggers": {
+      "personalReply": [
+        "个性化答复",
+        "结合偏好答复",
+        "personalized reply"
+      ]
+    },
+    "category": "step",
+    "summary": "按已读取的用户偏好组织回答。",
+    "fit": [
+      "用户有长期偏好需要复用。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "sql-scope@1",
+    "name": "核验问题和数据范围",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "sqlScope"
+    ],
+    "triggers": {
+      "sqlScope": [
+        "数据范围校验",
+        "校验数据范围",
+        "核验问题和数据范围",
+        "schema allowlist"
+      ]
+    },
+    "category": "step",
+    "summary": "在生成语句前限定可访问表、字段和问题范围。",
+    "fit": [
+      "按用户授权限缩生成上下文。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.postgresql.org/docs/current/ddl-priv.html",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "sql-generate@1",
+    "name": "生成 SQL",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "sqlGenerate"
+    ],
+    "triggers": {
+      "sqlGenerate": [
+        "生成 SQL",
+        "生成SQL",
+        "generate SQL"
+      ]
+    },
+    "category": "step",
+    "summary": "基于获准的数据结构生成查询语句。",
+    "fit": [
+      "把业务问题转换成结构化数据查询。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.postgresql.org/docs/current/sql-select.html",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "sql-check@1",
+    "name": "解析并检查 SQL",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "sqlCheck"
+    ],
+    "triggers": {
+      "sqlCheck": [
+        "检查 SQL",
+        "SQL 校验",
+        "SQL检查",
+        "sql validation"
+      ]
+    },
+    "category": "step",
+    "summary": "解析语句结构，只放行获准的单条只读查询。",
+    "fit": [
+      "检查生成语句实际会访问的对象。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.postgresql.org/docs/current/sql-select.html",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "sql-allowlist@1",
+    "name": "SQL 查询模板核验",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "sqlCheck"
+    ],
+    "triggers": {
+      "sqlCheck": [
+        "SQL 查询模板核验",
+        "SQL 模板白名单",
+        "SQL template check"
+      ]
+    },
+    "category": "step",
+    "summary": "把生成语句与可执行只读模板比对，拒绝不匹配的查询。",
+    "fit": [
+      "允许的查询结构已知且数量有限。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.postgresql.org/docs/current/sql-prepare.html",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "sql-readonly@1",
+    "name": "只读连接执行查询",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "sqlRead"
+    ],
+    "triggers": {
+      "sqlRead": [
+        "只读查询",
+        "只读权限",
+        "只读执行",
+        "read-only query"
+      ]
+    },
+    "category": "step",
+    "summary": "以专用只读身份执行查询，限制可访问的表。",
+    "fit": [
+      "查询执行需要最小数据库权限。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.postgresql.org/docs/current/sql-set-transaction.html",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "evidence-worker@1",
+    "name": "证据检索专员",
+    "placements": [
+      "delegate"
+    ],
+    "capabilities": [
+      "evidenceWorker"
+    ],
+    "triggers": {
+      "evidenceWorker": [
+        "证据检索专员",
+        "检索专员",
+        "evidence worker"
+      ]
+    },
+    "category": "step",
+    "summary": "独立查找和归档原始证据。",
+    "fit": [
+      "报告需要有可追溯的证据清单。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "review-worker@1",
+    "name": "交叉核验专员",
+    "placements": [
+      "delegate"
+    ],
+    "capabilities": [
+      "reviewWorker"
+    ],
+    "triggers": {
+      "reviewWorker": [
+        "交叉核验专员",
+        "核验专员",
+        "independent verification worker"
+      ]
+    },
+    "category": "step",
+    "summary": "独立检查事实和来源中的分歧。",
+    "fit": [
+      "检索和核验需要由不同专员完成。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "research-report@1",
+    "name": "综合并生成研究报告",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "researchReport"
+    ],
+    "triggers": {
+      "researchReport": [
+        "生成研究报告",
+        "研究报告汇总",
+        "research synthesis"
+      ]
+    },
+    "category": "step",
+    "summary": "合并专员交付，注明出处和分歧。",
+    "fit": [
+      "专员交付后汇总成一份报告。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "confidence-check@1",
+    "name": "判断答复置信度",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "confidenceCheck"
+    ],
+    "triggers": {
+      "confidenceCheck": [
+        "判断答复置信度",
+        "判断置信度",
+        "置信度判断",
+        "confidence check"
+      ]
+    },
+    "category": "step",
+    "summary": "根据可核实的依据与阈值输出置信判断。",
+    "fit": [
+      "答复需要按是否达到置信阈值分流。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "human-handoff@1",
+    "name": "低置信转人工",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "lowConfidenceHandoff"
+    ],
+    "triggers": {
+      "lowConfidenceHandoff": [
+        "低置信转人工",
+        "转人工",
+        "人工接管",
+        "human handoff"
+      ]
+    },
+    "category": "step",
+    "summary": "低置信时把问题、上下文和命中依据交给人工队列。",
+    "fit": [
+      "正在处理的问题需要人工接管。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "support-reply@1",
+    "name": "高置信直接答复",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "supportReply"
+    ],
+    "triggers": {
+      "supportReply": [
+        "高置信直接答复",
+        "客服直接答复",
+        "support reply"
+      ]
+    },
+    "category": "step",
+    "summary": "在答复达到置信阈值时发送答案。",
+    "fit": [
+      "高置信路径能自动答复。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "support-route@1",
+    "name": "按置信度答复或转人工",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "lowConfidenceHandoff",
+      "supportReply"
+    ],
+    "triggers": {
+      "lowConfidenceHandoff": [
+        "置信分流转人工",
+        "confidence-based human routing"
+      ],
+      "supportReply": [
+        "置信分流答复",
+        "confidence-based automated reply"
+      ]
+    },
+    "category": "step",
+    "summary": "将高置信答复和低置信接管合并成一个确定性分流步骤。",
+    "fit": [
+      "规则固定时可用一块积木表达答复与接管。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://openai.github.io/openai-agents-python/",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "code-review@1",
+    "name": "生成代码审查意见",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "codeReview"
+    ],
+    "triggers": {
+      "codeReview": [
+        "代码审查",
+        "审查代码差异",
+        "code review"
+      ]
+    },
+    "category": "step",
+    "summary": "读取差异和相关上下文并提出审查意见。",
+    "fit": [
+      "在提交合并前辅助人工审查。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "review-eval@1",
+    "name": "代码审查回归评测",
+    "placements": [
+      "op",
+      "tools"
+    ],
+    "capabilities": [
+      "reviewEvaluation"
+    ],
+    "triggers": {
+      "reviewEvaluation": [
+        "代码审查回归评测",
+        "审查评测",
+        "review evaluation"
+      ]
+    },
+    "category": "step",
+    "summary": "用带预期结果的差异样例验证审查表现。",
+    "fit": [
+      "审查规则和样例需要回归验证。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://developers.openai.com/api/docs/guides/evals",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "csv-validate@1",
+    "name": "校验 CSV 列和类型",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "csvValidate"
+    ],
+    "triggers": {
+      "csvValidate": [
+        "校验 CSV",
+        "CSV 校验",
+        "csv validation"
+      ]
+    },
+    "category": "step",
+    "summary": "校验固定列及数据类型，不合格时停止。",
+    "fit": [
+      "输入字段、类型和顺序有明确要求。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.rfc-editor.org/rfc/rfc4180",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "csv-schema@1",
+    "name": "按固定表头校验 CSV",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "csvValidate"
+    ],
+    "triggers": {
+      "csvValidate": [
+        "校验 CSV 表头",
+        "固定表头校验",
+        "csv header validation"
+      ]
+    },
+    "category": "step",
+    "summary": "对照预定义表头和字段类型校验 CSV。",
+    "fit": [
+      "表头有明确约定时可直接比对。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.rfc-editor.org/rfc/rfc4180",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "csv-transform@1",
+    "name": "把 CSV 转为 JSON",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "csvTransform"
+    ],
+    "triggers": {
+      "csvTransform": [
+        "CSV 转 JSON",
+        "转换 CSV",
+        "csv to json"
+      ]
+    },
+    "category": "step",
+    "summary": "按固定列映射生成 JSON。",
+    "fit": [
+      "映射可以确定性执行。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.rfc-editor.org/rfc/rfc8259",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  },
+  {
+    "v": 1,
+    "id": "json-output@1",
+    "name": "输出 JSON",
+    "placements": [
+      "op"
+    ],
+    "capabilities": [
+      "jsonOutput"
+    ],
+    "triggers": {
+      "jsonOutput": [
+        "输出 JSON",
+        "输出结果 JSON",
+        "json output"
+      ]
+    },
+    "category": "step",
+    "summary": "将转换后的 JSON 写出或返回。",
+    "fit": [
+      "下游需要机器可读的固定结构。"
+    ],
+    "avoid": [
+      "业务没有这项要求时可以省去这块积木。"
+    ],
+    "pairs": [],
+    "conflicts": [],
+    "complexity": 1,
+    "evidence": {
+      "url": "https://www.rfc-editor.org/rfc/rfc8259",
+      "note": "内置架构积木。能力以积木定义为准，链接给出相关技术参考。",
+      "verified": true,
+      "repository": null,
+      "license": null,
+      "licenseUrl": null,
+      "release": null,
+      "stars": null,
+      "checkedAt": "2026-12-01"
+    }
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "id": "after-sales@1",
+  "title": "可查单、退款须审批的售后助手",
+  "facts": [
+    {
+      "id": "scope",
+      "text": "售后助手支持查询订单和执行退款。",
+      "source": { "ref": "本轮关卡题面", "quote": "可查单、退款须审批的售后助手" }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "orders",
+      "label": "提供查单能力",
+      "hard": true,
+      "weight": 30,
+      "rule": { "kind": "has", "capability": "lookup" },
+      "source": { "ref": "本轮关卡题面", "quote": "可查单、退款须审批的售后助手" }
+    },
+    {
+      "id": "approval",
+      "label": "每条退款路径都先通过人工审批",
+      "hard": true,
+      "weight": 70,
+      "rule": { "kind": "before", "first": "approve", "then": "refund" },
+      "source": { "ref": "本轮关卡题面", "quote": "可查单、退款须审批的售后助手" }
+    }
+  ]
+}
