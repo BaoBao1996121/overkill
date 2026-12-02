@@ -3,135 +3,104 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f0df">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#292d45">
+    <meta name="description" content="读一份真实需求，在画布里搭一套能通过边界样例的智能体架构。">
+    <link rel="icon" href="/favicon.svg">
     <title>overkill · 杀鸡焉用牛刀</title>
   </head>
   <body>
-    <header class="topbar">
-      <div class="masthead">
-        <h1 id="brand"><strong>overkill</strong><span>杀鸡焉用牛刀</span></h1>
-        <p class="tagline">如无必要，勿增实体——能用 3 块积木解决的，别上 12 块。</p>
-      </div>
-      <div class="controls">
-        <button id="map-open" class="top-action" type="button" aria-haspopup="dialog">关卡地图</button>
-        <div class="mode" role="group" aria-label="玩法">
-          <button id="live" type="button" aria-pressed="true">常规</button>
-          <button id="challenge" type="button" aria-pressed="false">挑战</button>
+    <header class="v2-bar">
+      <div class="v2-bar-inner">
+        <div id="brand" class="v2-brand"><span><strong>overkill</strong><small data-en="Build only what you need">杀鸡焉用牛刀</small></span></div>
+        <div class="v2-bar-actions">
+          <a id="language" class="v2-jump" href="?lang=en" lang="en">English</a>
+          <button id="mute" class="v2-secondary" type="button">声音</button>
         </div>
-        <button id="import-open" class="top-action" type="button">导入资料</button>
-        <button id="language" class="top-action" type="button" translate="no" aria-label="Switch to English">EN</button>
-        <button id="mute" class="top-action" type="button" aria-pressed="false" aria-label="静音">♪ 声音开</button>
       </div>
     </header>
-    <main class="layout">
-      <aside class="panel toolbox">
-        <h2>组件栏</h2>
-        <p class="hint desktop-instructions">拖动积木即可放入。点名称看详情，点＋选用。</p>
-        <p class="hint mobile-instructions">点组件选中，再点轨道的 ＋ 放入。</p>
-        <button id="shelf-close" class="drawer-close" type="button" aria-label="收起组件栏">×</button>
-        <div id="palette"></div>
-      </aside>
-      <section class="panel workshop" aria-labelledby="workshop-title">
-        <div class="workshop-header">
-          <div class="workshop-intro">
-            <div><h2 id="workshop-title">架构轨道</h2><p id="current-level" class="current-level"></p></div>
-            <div id="mascot" class="mascot" data-mood="idle"><span id="mascot-line"></span><span id="mascot-art" class="mascot-art" aria-hidden="true"></span></div>
+    <main class="v2-main">
+      <div class="v2-title-row">
+        <h1 id="puzzle-title"></h1>
+        <label class="v2-puzzle-label"><span data-en="Puzzle">题目</span> <select id="puzzle"></select></label>
+      </div>
+      <div class="v2-intro">
+        <p data-en="Read the request, add steps with +, then submit. Clear every test case and see if you can simplify the design.">读需求，点「＋」搭流程，再交卷。让所有样例都通过，看看还能省哪一步。</p>
+        <button id="jump-canvas" class="v2-primary" type="button" data-en="Go to canvas ↓">去搭流程 ↓</button>
+      </div>
+      <div class="v2-workspace">
+        <section class="v2-panel v2-contract" aria-labelledby="contract-title">
+          <div class="v2-section-head"><h2 id="contract-title" data-en="Request">业务需求</h2><span id="industry" class="v2-industry"></span></div>
+          <p id="puzzle-change" class="v2-change" hidden></p>
+          <ul id="facts" class="v2-facts"></ul>
+          <h3 data-en="Limits">必须满足的指标</h3>
+          <div id="redlines" class="v2-redlines"></div>
+          <details class="v2-assumptions"><summary data-en="Scoring assumptions">计分假设</summary><p id="assumptions"></p></details>
+          <details id="examples-panel" class="v2-contract-extra">
+            <summary data-en="Example input and output">输入与回执示例</summary>
+            <div class="v2-example">
+              <h3 data-en="Input">输入</h3><p id="example-in"></p>
+              <h3 data-en="Receipt">回执</h3><pre id="example-out"></pre>
+            </div>
+          </details>
+          <details id="samples-panel" class="v2-contract-extra">
+            <summary data-en="Test cases and traffic shares">验收样例与流量占比</summary>
+            <p class="v2-hint" data-en="Select a case to highlight its path on the canvas.">点样例可在画布上高亮它经过的步骤。</p>
+            <div id="samples" class="v2-samples"></div>
+          </details>
+        </section>
+        <section class="v2-panel v2-canvas" id="canvas" aria-labelledby="canvas-title">
+          <div class="v2-canvas-head">
+            <div class="v2-section-head">
+              <h2 id="canvas-title" data-en="Canvas">流程画布</h2>
+              <div class="v2-history">
+                <button class="v2-secondary" id="undo" type="button" title="Ctrl + Z" data-en="↶ Undo">↶ 撤销</button>
+                <button class="v2-secondary" id="redo" type="button" title="Ctrl + Shift + Z" data-en="↷ Redo">↷ 重做</button>
+              </div>
+            </div>
+            <div class="v2-shortcuts"><kbd>Tab</kbd> <span data-en="Add next step">接下一步</span> <kbd>Enter</kbd> <span data-en="Add a branch">加一路</span> <kbd>/</kbd> <span data-en="Search">搜索</span></div>
+            <button class="v2-secondary" id="starter" type="button" hidden data-en="Load the build to trim">载入待精简方案</button>
           </div>
-          <div id="variants" hidden></div>
-          <p id="friend-solution" class="friend-solution" hidden></p>
-          <div class="recommend-actions">
-            <button id="recommend" class="action" type="button">一键套用最简方案</button>
-            <button id="next-hint" class="action" type="button">提示</button>
-            <button id="undo-recommend" class="action" type="button" hidden>撤回套用</button>
+          <div class="v2-foundation">
+            <h3 data-en="Optional setup">按需配置</h3>
+            <div id="foundation"></div>
           </div>
-          <p id="next-piece" class="next-piece" role="status" hidden></p>
-          <div id="extensions"></div>
-          <p id="status" class="hint" role="status"></p>
-          <p id="storage-notice" class="hint storage-notice" aria-live="polite" hidden></p>
-        </div>
-        <div class="board-scroll">
-          <div id="board">
-            <canvas id="links" aria-hidden="true"></canvas>
-            <div class="landscape" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div id="tracks"></div>
+          <div class="v2-flow-head">
+            <span id="step-count"></span>
+            <div id="trace-label" hidden><strong id="trace-name"></strong> <button type="button" id="clear-trace" class="v2-remove" aria-label="退出试跑" data-en-aria="Clear trace">×</button></div>
           </div>
-        </div>
-        <div id="ontology"></div>
-      </section>
-      <aside class="panel results">
-        <h2>评分面板</h2>
-        <button id="grade" class="grade" type="button" hidden>评分</button>
-        <div id="score" aria-live="polite"></div>
-        <div class="export-actions">
-          <button id="export-markdown" type="button">Markdown 方案</button>
-          <button id="export-png" type="button">PNG 分享卡</button>
-          <button id="share-link" type="button">复制分享链接</button>
-        </div>
-      </aside>
+          <div id="flow" class="v2-flow" tabindex="-1" aria-label="流程轨道" data-en-aria="Flow track"></div>
+          <p id="scroll-flow" class="v2-scroll-hint v2-hint" hidden data-en="Scroll sideways to see the rest of the flow.">横向滑动，查看完整流程。</p>
+          <div class="v2-canvas-footer">
+            <div id="mascot" class="v2-mascot">
+              <span id="mascot-art"></span><span id="mascot-line"></span>
+            </div>
+            <button id="grade" class="v2-primary v2-grade" type="button" data-en="Submit →">交卷 →</button>
+          </div>
+          <p id="status" role="status" class="v2-status"></p>
+        </section>
+      </div>
+      <section id="result" class="v2-panel v2-result" aria-live="polite" hidden></section>
+      <footer class="v2-export" aria-label="分享与导出" data-en-aria="Share and export">
+        <button id="share-link" class="v2-secondary" type="button" data-en="Share link">分享链接</button>
+        <button id="export-png" class="v2-secondary" type="button" data-en="Download share card">下载分享卡</button>
+        <button id="export-markdown" class="v2-secondary" type="button" data-en="Export architecture brief">导出立项清单</button>
+      </footer>
     </main>
-    <button id="shelf-open" class="drawer-open" type="button" aria-expanded="false" aria-controls="palette">组件栏</button>
-    <dialog id="map-dialog" aria-labelledby="map-heading">
-      <div class="dialog-header">
-        <div><h2 id="map-heading">关卡地图</h2><p class="hint">全部开放，任选一关开搭。</p></div>
-        <form method="dialog"><button type="submit" aria-label="关闭关卡地图">×</button></form>
+    <dialog id="picker" class="v2-dialog v2-picker" aria-labelledby="picker-title">
+      <div class="v2-dialog-head"><h2 id="picker-title"></h2>
+        <form method="dialog"><button type="submit" class="v2-close" aria-label="关闭选块" data-en-aria="Close picker">×</button></form>
       </div>
-      <div id="level-map"></div>
+      <div class="v2-dialog-body"></div>
     </dialog>
-    <aside id="tutorial" class="tutorial" aria-labelledby="tutorial-title" hidden>
-      <div class="tutorial-head"><span id="tutorial-step"></span><button id="tutorial-skip" type="button">跳过</button></div>
-      <strong id="tutorial-title"></strong>
-      <p id="tutorial-copy"></p>
-      <button id="tutorial-next" class="action" type="button">下一步</button>
-    </aside>
-    <dialog id="import-dialog" aria-labelledby="import-heading">
-      <div class="dialog-header">
-        <h2 id="import-heading">从资料生成关卡</h2>
-        <form method="dialog"><button type="submit" aria-label="关闭导入">×</button></form>
+    <dialog id="share-dialog" class="v2-dialog" aria-labelledby="share-title">
+        <div class="v2-dialog-head"><h2 id="share-title" data-en="Share link">分享链接</h2>
+        <form method="dialog"><button type="submit" class="v2-close" aria-label="关闭分享" data-en-aria="Close sharing">×</button></form>
       </div>
-      <form id="import-form">
-        <label for="import-files">选择 Markdown、TXT、CSV、文本型 PDF 或截图</label>
-        <input id="import-files" type="file" multiple accept=".md,.markdown,.txt,.csv,.pdf,.png,.jpg,.jpeg,.webp,.bmp">
-        <label for="import-text">粘贴正文</label>
-        <p class="hint">Word、PPT、飞书文档可复制正文粘贴，或导出 PDF 后上传。</p>
-        <textarea id="import-text" rows="4" placeholder="例如：执行退款前必须先经过人工审批。"></textarea>
-        <button id="import-scan" class="action" type="submit">识别要求</button>
-      </form>
-      <p id="import-notice" class="hint" aria-live="polite"></p>
-      <section id="import-preview" hidden>
-        <label for="import-title">关卡名称</label>
-        <input id="import-title" type="text" maxlength="100">
-        <h3>核对识别结果</h3>
-        <ol id="import-candidates"></ol>
-        <button id="import-accept" class="action" type="button" disabled>加入我的关卡</button>
-      </section>
-    </dialog>
-    <dialog id="share-dialog" aria-labelledby="share-heading">
-      <div class="dialog-header">
-        <h2 id="share-heading">分享链接</h2>
-        <form method="dialog"><button type="submit" aria-label="关闭分享">×</button></form>
+      <div class="v2-dialog-body">
+        <input id="share-url" class="v2-search" aria-label="分享链接" data-en-aria="Share link" readonly>
+        <a id="share-open" target="_blank" rel="noopener noreferrer" data-en="Open shared design">打开分享方案</a>
       </div>
-      <input id="share-url" type="url" aria-label="分享链接" readonly>
-      <a id="share-open" target="_blank" rel="noopener noreferrer">打开链接</a>
-    </dialog>
-    <dialog id="source-dialog" aria-labelledby="source-heading">
-      <div class="dialog-header">
-        <h2 id="source-heading">原文</h2>
-        <form method="dialog"><button type="submit" aria-label="关闭原文">×</button></form>
-      </div>
-      <p id="source-location" class="hint"></p>
-      <pre id="source-text"></pre>
-      <a target="_blank" rel="noopener noreferrer" hidden></a>
-    </dialog>
-    <dialog id="component-dialog" aria-labelledby="component-heading">
-      <div class="dialog-header">
-        <h2 id="component-heading"></h2>
-        <form method="dialog"><button type="submit" aria-label="关闭组件详情">×</button></form>
-      </div>
-      <div class="component-detail"></div>
-      <button class="action" type="button">选用积木</button>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
-

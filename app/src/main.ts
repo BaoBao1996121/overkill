@@ -1,997 +1,587 @@
-import './style.css'
-import { captureStaticCopy, currentLanguage, setLanguage, t } from './i18n'
-import { pixel, type PixelIcon } from './ui/pixels'
-import offlineRecommendations from 'virtual:level-recommendations'
-import { catalog, levels, personalLevel } from './data'
-import { armId, delegateId, deriveGraph, entryId, exitId, joinId } from './core/deriveGraph'
-import { evaluateLevel } from './core/levelScore'
-import { challengeAward } from './core/challenge'
-import { nextPieces, recommend, type Recommendation } from './core/recommend'
-import { slotNames, type Agent, type ArchitectureGraph, type Block, type OntologyPack, type ScoreResult, type SlotName, type Track } from './schema'
-import { setupImport } from './import/dialog'
-import { download } from './export/download'
-import { exportMarkdown } from './export/markdown'
-import { isShareHash, portableOntology, readShare, shareUrl, type SharedSolution } from './export/share'
-import { scoreFormat, verdictLabels } from './export/summary'
-import { restoreChoice, restoreDraft, restorePersonal, saveChoice, saveDraft, savePersonal } from './storage'
+import './v2.css'
+import solutions from 'virtual:puzzle-solutions-v2'
+import { architectureV2, approachesV2 } from './dataV2'
+import { isStep, type Design, type Puzzle, type Sample, type Selection } from './schema/v2'
+import { designError } from './schema/validateV2'
+import { configureGroup, editHistory, emptyDesign, lanesOf, modeOf, placeItem, removeItem, setFoundation,
+  type Group, type GroupMode, type Target, type TrackTarget } from './core/v2Edit'
+import { makeScorer, type Score } from './core/v2Score'
+import { candidateFit, costWarnings } from './core/v2Candidates'
+import { stepsIn, trace } from './core/v2Tree'
 import { button, dom } from './ui/dom'
-import { animateScore, captureLayout, celebrate, setupSound, shake, snapBlocks } from './ui/feedback'
-import { drawLinks } from './ui/links'
-import { pathHints } from './ui/pathHints'
-import { sourceButton } from './ui/source'
-import { renderComponentShelf } from './ui/componentShelf'
-import { ontologyGraph } from './ui/ontologyGraph'
+import { createBoard } from './ui/v2Board'
+import { createPicker, type PickOption } from './ui/v2Picker'
+import { celebrate, setupSound } from './ui/feedback'
+import { pixel } from './ui/pixels'
+import { download } from './export/download'
+import { isV2Share, metricNames, metricValue, projectBrief, projects, readV2Share, selectionName, shareV2, trackLines } from './export/v2Export'
 
-type Structure = 'agent' | 'parallel' | 'branch'
-type Piece = { kind: 'structure'; structure: Structure }
-  | { kind: 'component'; id: string }
-  | { kind: 'move'; track: Track; block: Block; descendants: Set<Track> }
-type Target = { kind: 'track'; track: Track; index: number } | { kind: 'slot'; agent: Agent; slot: SlotName }
+import { categoriesText, localizePage, t } from './i18n'
 
-const structureLabels = { agent: '智能体', parallel: '并行', branch: '分支' }
-const slotLabels: Record<SlotName, string> = {
-  runtime: '运行时', tools: '工具', memory: '记忆', guardrails: '护栏', delegate: '委派',
-}
-const entries = new Map(catalog.map(component => [component.id, component]))
-const operationsByAbility = new Map<string, string>()
-for (const component of catalog) {
-  if (!component.placements.includes('op')) continue
-  for (const ability of component.capabilities) {
-    if (!operationsByAbility.has(ability)) operationsByAbility.set(ability, component.name)
-  }
-}
-const levelName = document.querySelector('#current-level')!
-const mapOpen = document.querySelector<HTMLButtonElement>('#map-open')!
-const mapDialog = document.querySelector<HTMLDialogElement>('#map-dialog')!
-const levelMap = document.querySelector('#level-map')!
-const languageButton = document.querySelector<HTMLButtonElement>('#language')!
-const shelf = document.querySelector<HTMLElement>('.toolbox')!
-const shelfOpen = document.querySelector<HTMLButtonElement>('#shelf-open')!
-const shelfClose = document.querySelector<HTMLButtonElement>('#shelf-close')!
-const narrow = matchMedia('(max-width: 720px)')
-const mascot = document.querySelector<HTMLElement>('#mascot')!
-const mascotLine = document.querySelector('#mascot-line')!
-const mascotArt = document.querySelector('#mascot-art')!
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-const translateStatic = captureStaticCopy()
-const muteButton = document.querySelector<HTMLButtonElement>('#mute')!
-setLanguage(restoreChoice('language') === 'en' ? 'en' : 'zh')
-const liveButton = document.querySelector<HTMLButtonElement>('#live')!
-const challengeButton = document.querySelector<HTMLButtonElement>('#challenge')!
-const grade = document.querySelector<HTMLButtonElement>('#grade')!
-const scorePanel = document.querySelector('#score')!
-const status = document.querySelector('#status')!
-const tracks = document.querySelector('#tracks')!
-const canvas = document.querySelector<HTMLCanvasElement>('#links')!
-const palette = document.querySelector('#palette')!
-const viewport = document.querySelector<HTMLElement>('.board-scroll')!
-const variants = document.querySelector<HTMLElement>('#variants')!
-const storageNotice = document.querySelector<HTMLElement>('#storage-notice')!
-const markdownButton = document.querySelector<HTMLButtonElement>('#export-markdown')!
-const cardButton = document.querySelector<HTMLButtonElement>('#export-png')!
-const shareButton = document.querySelector<HTMLButtonElement>('#share-link')!
-const shareDialog = document.querySelector<HTMLDialogElement>('#share-dialog')!
-const shareInput = document.querySelector<HTMLInputElement>('#share-url')!
-const shareOpen = document.querySelector<HTMLAnchorElement>('#share-open')!
-const recommendButton = document.querySelector<HTMLButtonElement>('#recommend')!
-const hintButton = document.querySelector<HTMLButtonElement>('#next-hint')!
-const undoRecommend = document.querySelector<HTMLButtonElement>('#undo-recommend')!
-const nextPiece = document.querySelector<HTMLElement>('#next-piece')!
-const extensions = document.querySelector<HTMLElement>('#extensions')!
-const friend = document.querySelector<HTMLElement>('#friend-solution')!
-const ontologyPanel = document.querySelector<HTMLElement>('#ontology')!
-const { play: sound, sync: syncSound } = setupSound(muteButton)
+localizePage()
 
-const restored = restorePersonal()
-const personalPacks = restored.value.packs
-const cases = [...levels, ...personalPacks.map(personalLevel)]
-const drafts = new Map<string, ArchitectureGraph>()
-const palettePieces = new Map<string, HTMLElement>()
-const idSeed = crypto.getRandomValues(new Uint32Array(2)).join('-')
-let activeLevel = 0
-let nextId = 1
-let graph: ArchitectureGraph
-let ontology: OntologyPack
-let challenge = false
-let graded = false
-let shownScore: ScoreResult | undefined
-let recommendation: Recommendation
-let hintIndex = 0
-let beforeApply: Track | undefined
-let visitingShare = false
-let selected: { piece: Piece; node: HTMLElement } | undefined
-let dragged: { piece: Piece; node: HTMLElement } | undefined
-let highlighted: HTMLElement | undefined
-let anchors = new Map<string, HTMLElement>()
-let insertions = new Map<string, HTMLElement>()
-let drawing: ReturnType<typeof deriveGraph>
-let routes = new Set<string>()
-let hintNodes = new Set<HTMLElement>()
-let drawFrame = 0
-let landingFrame = 0
-let settleTimer = 0
-let mascotTimer = 0
-let mascotMood: Mood = 'idle'
-let tutorialStep = restoreChoice('tutorial-v1') === 'done' ? 3 : 0
-const bestStars = new Map<string, number>()
-const tutorial = document.querySelector<HTMLElement>('#tutorial')!
-const tutorialTitles = ['先放一块积木', '看看右侧评分', '去挑战模式试试']
-const tutorialCopy = [
-  '把组件拖到轨道的 ＋ 上。也可以先点组件旁的 ＋，再点落点。',
-  '常规模式实时更新。点每条要求下的出处，可核对为什么得分。',
-  '搭完后点「评分」。满足要求的最简骨架能拿三颗星。',
-]
-const moods = {
-  idle: '先搭一块试试！', happy: '咔哒，放好了！', sad: '这里塞不下……',
-  overkill: '这回用上牛刀啦！', clear: '刚刚好，通关！',
-}
-type Mood = keyof typeof moods
-
-function showMascot(mood: Mood) {
-  clearTimeout(mascotTimer)
-  mascotMood = mood
-  mascot.dataset.mood = mood
-  mascotLine.textContent = t(moods[mood])
-  if ((mood === 'happy' || mood === 'clear') && !reducedMotion.matches) {
-    const chick = mascotArt.querySelector('.chick')!
-    for (const animation of chick.getAnimations()) animation.cancel()
-    chick.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-13px)' }, { transform: 'translateY(0)' }], {
-      duration: 420, easing: 'steps(5, end)',
-    })
-  }
-  if (mood === 'happy' || mood === 'sad') {
-    mascotTimer = window.setTimeout(() => showMascot('idle'), 1700)
-  }
+const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id)! as T
+const selector = el<HTMLSelectElement>('puzzle')
+const result = el('result')
+const status = el('status')
+const viewport = el('flow')
+const chooser = el<HTMLDialogElement>('picker')
+const picker = createPicker(chooser)
+const undo = el<HTMLButtonElement>('undo')
+const redo = el<HTMLButtonElement>('redo')
+const undoable = new Map<string, ReturnType<typeof editHistory>>()
+const debunked = new Set<string>()
+const { play } = setupSound(el<HTMLButtonElement>('mute'))
+let puzzle = architectureV2.puzzles[0]
+let history = editHistory(emptyDesign())
+let scorer = makeScorer(puzzle, approachesV2)
+let selectedSample: Sample | undefined
+let shared = false
+let score: Score | undefined
+let nextId = 0
+const seed = crypto.getRandomValues(new Uint32Array(1))[0].toString(36)
+const id = (prefix: string) => prefix + seed + '-' + nextId++
+const design = () => history.current
+const say = (text: string) => { status.textContent = text }
+const draftKey = (puzzle: Puzzle) => 'overkill-v2:' + puzzle.id
+const reference = () => solutions[puzzle.id]
+const scoreReference = () => {
+  const current = reference()
+  return current && { ...current, proven: current.proven && !debunked.has(puzzle.id) }
 }
 
-function isOverkill() {
-  if (recommendation.minimum === undefined) return false
-  let complexity = 0
-  for (const node of drawing.nodes) {
-    if (node.kind === 'op' || node.kind === 'parallel' || node.kind === 'branch') complexity++
-    if (node.kind === 'agent') complexity += 1 + slotNames.reduce((sum, slot) => sum + node.slots[slot].length, 0)
-  }
-  return complexity > recommendation.minimum
-}
+const board = createBoard(viewport, {
+  name: selectionName,
+  pick: openPick,
+  move: (id, target, trigger) => editPlacement(target, trigger, id),
+  configure: (group, trigger) => picker.configure(puzzle, laneNames(group), modeOf(group), trigger, mode => {
+    const next = configureGroup(design(), group.id, mode)
+    if (commit(next, t('执行方式已更新。', 'Updated how the branches run.'), group.id)) picker.close()
+  }),
+  remove: id => {
+    if (commit(removeItem(design(), id), t('已删除，按撤销可恢复。', 'Step removed. Use Undo to restore it.'))) board.focus('$input')
+  },
+  say,
+})
 
-function setShelf(open: boolean, focus: HTMLElement = shelfOpen) {
-  shelf.dataset.open = String(open)
-  shelfOpen.setAttribute('aria-expanded', String(open))
-  if (narrow.matches) (open ? shelfClose : focus).focus({ preventScroll: true })
-}
-
-function renderTutorial() {
-  tutorial.hidden = tutorialStep >= tutorialTitles.length
-  if (tutorial.hidden) return
-  tutorial.dataset.step = String(tutorialStep)
-  tutorial.querySelector('#tutorial-step')!.textContent = (tutorialStep + 1) + ' / ' + tutorialTitles.length
-  tutorial.querySelector('#tutorial-title')!.textContent = t(tutorialTitles[tutorialStep])
-  tutorial.querySelector('#tutorial-copy')!.textContent = t(tutorialCopy[tutorialStep])
-  tutorial.querySelector('#tutorial-next')!.textContent = t(tutorialStep === 2 ? '开始挑战' : '下一步')
-}
-
-function finishTutorial() {
-  tutorialStep = tutorialTitles.length
-  saveChoice('tutorial-v1', 'done')
-  renderTutorial()
-}
-
-function translatePage() {
-  translateStatic()
-  const english = currentLanguage() === 'en'
-  languageButton.textContent = english ? '中文' : 'EN'
-  languageButton.setAttribute('aria-label', english ? '切换到中文' : 'Switch to English')
-  syncSound()
-  renderTutorial()
-  showMascot(mascotMood)
-}
-
-function say(message: string) {
-  status.textContent = t(message)
-}
-
-function storageMessage(message?: string) {
-  storageNotice.textContent = message?.split(/(?<=。) /u).map(part => t(part)).join(' ') ?? ''
-  storageNotice.hidden = !message
-}
-
-function storeGraph() {
-  if (visitingShare) return
-  if (!saveDraft(cases[activeLevel].ontology.id, graph)) storageMessage(t('草稿无法写入浏览器存储，本次编辑只保留在当前页面。'))
-}
-
-function redraw() {
-  if (drawFrame) return
-  drawFrame = requestAnimationFrame(() => {
-    drawFrame = 0
-    drawLinks(canvas, drawing.edges, anchors, routes)
-  })
-}
-
-function clearHighlight() {
-  highlighted?.classList.remove('drop-ok', 'drop-no')
-  highlighted = undefined
-}
-
-function clearSelection() {
-  selected?.node.classList.remove('selected')
-  selected = undefined
-}
-
-function bounce(node?: HTMLElement) {
-  shake(node)
-  sound('error')
-  showMascot('sad')
-  say(t('这里放不下，积木已回到原位。'))
-}
-
-function selectSource(node: HTMLButtonElement, piece: Piece) {
-  const sameSource = selected?.node === node
-  clearSelection()
-  if (sameSource) return say('')
-  selected = { node, piece }
-  node.classList.add('selected')
-  if (narrow.matches && shelf.contains(node)) setShelf(false, document.querySelector<HTMLElement>('#board')!)
-  say(t('已选中积木，请点击一个落点。'))
-}
-
-function activateSource(node: HTMLButtonElement, getPiece: () => Piece, onClick = () => selectSource(node, getPiece())) {
-  node.draggable = true
-  node.addEventListener('click', onClick)
-  node.addEventListener('dragstart', event => {
-    if (!event.dataTransfer) return
-    clearSelection()
-    const piece = getPiece()
-    dragged = { piece, node }
-    event.dataTransfer.setData('text/plain', node.textContent ?? '')
-    event.dataTransfer.effectAllowed = piece.kind === 'move' ? 'move' : 'copy'
-    node.classList.add('dragging')
-  })
-  node.addEventListener('dragend', () => {
-    node.classList.remove('dragging')
-    clearHighlight()
-    if (dragged?.node !== node) return
-    dragged = undefined
-    bounce(node)
-  })
-}
-
-function canPlace(piece: Piece, target: Target): boolean {
-  if (target.kind === 'slot') {
-    if (piece.kind !== 'component' || !entries.get(piece.id)?.placements.includes(target.slot)) return false
-    const contents = target.agent.slots[target.slot]
-    return !contents.includes(piece.id) && ((target.slot !== 'runtime' && target.slot !== 'memory') || !contents.length)
-  }
-  if (piece.kind === 'component') return entries.get(piece.id)?.placements.includes('op') ?? false
-  return piece.kind === 'structure' || !piece.descendants.has(target.track)
-}
-
-function place(piece: Piece, target: Target) {
-  const layout = captureLayout(anchors, viewport)
-  let landedId: string | undefined
-  let inserted = false
-  if (target.kind === 'slot' && piece.kind === 'component') {
-    target.agent.slots[target.slot].push(piece.id)
-    landedId = target.agent.id
-  }
-  if (target.kind === 'track') {
-    let index = target.index
-    let block: Block
-    if (piece.kind === 'move') {
-      const previous = piece.track.indexOf(piece.block)
-      if (previous < 0) return
-      if (piece.track === target.track && (previous === index || previous + 1 === index)) {
-        clearSelection()
-        return say(t('积木已在这里。'))
-      }
-      piece.track.splice(previous, 1)
-      if (piece.track === target.track && previous < index) index--
-      block = piece.block
-    } else {
-      const id = `n${idSeed}-${nextId++}`
-      block = piece.kind === 'component' ? { kind: 'op', id, component: piece.id } : createStructure(piece.structure, id)
-    }
-    inserted = index < target.track.length
-    target.track.splice(index, 0, block)
-    landedId = block.id
-  }
-  clearSelection()
-  say(piece.kind === 'move' ? t('顺序已调整。') : t('积木已放入。'))
-  sound(inserted ? 'insert' : 'snap')
-  graphChanged(false, true)
-  if (!layout) return
-  landingFrame = requestAnimationFrame(() => {
-    landingFrame = 0
-    snapBlocks(layout, anchors, viewport, landedId ? anchors.get(landedId) : undefined)
-    settleTimer = window.setTimeout(redraw, 210)
-  })
-}
-
-function destination(target: Target, className: string, label: string, caption: string) {
-  const node = button(className, caption, () => {
-    if (!selected) return say(t('先从组件栏或轨道选一块积木。'))
-    if (!canPlace(selected.piece, target)) return bounce(selected.node)
-    place(selected.piece, target)
-  })
-  node.setAttribute('aria-label', label)
-  if (target.kind === 'track' && target.track[target.index]) insertions.set(target.track[target.index].id, node)
-  node.addEventListener('dragover', event => {
-    if (!dragged || !event.dataTransfer) return
-    event.preventDefault()
-    const allowed = canPlace(dragged.piece, target)
-    event.dataTransfer.dropEffect = allowed ? (dragged.piece.kind === 'move' ? 'move' : 'copy') : 'none'
-    if (highlighted === node) return
-    clearHighlight()
-    highlighted = node
-    node.classList.add(allowed ? 'drop-ok' : 'drop-no')
-  })
-  node.addEventListener('dragleave', () => {
-    if (highlighted === node) clearHighlight()
-  })
-  node.addEventListener('drop', event => {
-    if (!dragged || !canPlace(dragged.piece, target)) return
-    event.preventDefault()
-    const { piece, node: source } = dragged
-    source.classList.remove('dragging')
-    dragged = undefined
-    clearHighlight()
-    place(piece, target)
-  })
-  return node
-}
-
-function createStructure(kind: Structure, id: string): Block {
-  switch (kind) {
-    case 'agent': return { kind, id, slots: { runtime: [], tools: [], memory: [], guardrails: [], delegate: [] } }
-    case 'parallel': return { kind, id, arms: [[], []], join: 'all' }
-    case 'branch': return { kind, id, arms: [{ cond: t('条件成立'), track: [] }, { cond: t('其他情况'), track: [] }], merge: true }
-  }
-}
-
-function nestedTracks(block: Block): Track[] {
-  if (block.kind === 'parallel') return block.arms
-  if (block.kind === 'branch') return block.arms.map(arm => arm.track)
-  return []
-}
-
-function movePiece(track: Track, block: Block): Piece {
-  const descendants = new Set<Track>()
-  function collect(parent: Block) {
-    for (const arm of nestedTracks(parent)) {
-      descendants.add(arm)
-      arm.forEach(collect)
-    }
-  }
-  collect(block)
-  return { kind: 'move', track, block, descendants }
-}
-
-function renderPalette() {
-  palettePieces.clear()
-  const structural = dom('div', 'structures')
-  const structureIcons: Record<Structure, PixelIcon> = { agent: 'agent-sdk', parallel: 'orchestration', branch: 'map' }
-  for (const structure of ['agent', 'parallel', 'branch'] as const) {
-    const node = dom('button', `piece structure-${structure}`, t(structureLabels[structure]))
-    node.type = 'button'
-    node.prepend(pixel(structureIcons[structure]))
-    activateSource(node, () => ({ kind: 'structure', structure }))
-    structural.append(node)
-  }
-  palette.replaceChildren(structural)
-  renderComponentShelf(palette, catalog, entries, slotLabels, (component, node, openDetails) => {
-    const piece = { kind: 'component', id: component.id } as const
-    palettePieces.set(component.id, node)
-    activateSource(node, () => piece, () => narrow.matches ? selectSource(node, piece) : openDetails())
-    return () => selectSource(node, piece)
-  })
-}
-
-function mark(id: string, node: HTMLElement) {
-  anchors.set(id, node)
-  node.dataset.node = id
-  return node
-}
-
-function renderSlots(agent: Agent) {
-  const slots = dom('div', 'agent-slots')
-  for (const slot of slotNames) {
-    const row = dom('div', `slot slot-${slot}`)
-    row.append(destination({ kind: 'slot', agent, slot }, 'slot-drop', t('放入{0}槽位', t(slotLabels[slot])), '＋ ' + t(slotLabels[slot])))
-    agent.slots[slot].forEach((id, index) => {
-      const name = t(entries.get(id)?.name ?? id)
-      const chip = dom('span', 'chip', name)
-      const remove = button('remove', '×', () => {
-        agent.slots[slot].splice(index, 1)
-        say(t('挂件已移除。'))
-        graphChanged()
-      })
-      remove.setAttribute('aria-label', t('移除{0}挂件', name))
-      chip.append(remove)
-      if (slot === 'delegate') mark(delegateId(agent.id, index), chip)
-      row.append(chip)
-    })
-    slots.append(row)
-  }
-  return slots
-}
-
-function renderBlock(block: Block, track: Track, trackName: string) {
-  const group = dom('div', `block block-${block.kind}`)
-  const card = dom('div', 'block-head')
-  const label = t(block.kind === 'op' ? entries.get(block.component)?.name ?? block.component : structureLabels[block.kind])
-  const handle = dom('button', 'handle', label)
-  handle.type = 'button'
-  if (block.kind === 'op') handle.prepend(pixel(entries.get(block.component)?.category ?? 'step'))
-  handle.setAttribute('aria-label', t('移动{0}', label))
-  activateSource(handle, () => movePiece(track, block))
-  const remove = button('remove', '×', () => {
-    track.splice(track.indexOf(block), 1)
-    say(t('积木已移除。'))
-    graphChanged()
-  })
-  remove.setAttribute('aria-label', t('移除{0}', label))
-  card.append(handle, remove)
-  group.append(mark(block.id, card))
-  if (block.kind === 'agent') {
-    group.append(renderSlots(block))
-    mark(block.id, group)
-  }
-  if (block.kind === 'parallel' || block.kind === 'branch') {
-    if (block.kind === 'branch') {
-      const merge = dom('input')
-      merge.type = 'checkbox'
-      merge.checked = block.merge
-      merge.addEventListener('change', () => {
-        block.merge = merge.checked
-        graphChanged()
-      })
-      const toggle = dom('label', 'merge-toggle', '汇合 ')
-      toggle.append(merge)
-      card.insertBefore(toggle, remove)
-    }
-    const arms = dom('div', 'arms')
-    nestedTracks(block).forEach((arm, index) => {
-      const armName = `${trackName} /${t(structureLabels[block.kind])} ${index + 1}`
-      const lane = dom('div', 'arm')
-      if (block.kind === 'branch') {
-        const cond = dom('input', 'condition')
-        cond.value = t(block.arms[index].cond)
-        cond.setAttribute('aria-label', t('{0}条件', armName))
-        cond.addEventListener('change', () => {
-          const text = cond.value.trim()
-          if (text === t(block.arms[index].cond)) return
-          if (text) {
-            block.arms[index].cond = text
-            graded = false
-            resetPieceHint()
-            beforeApply = undefined
-            undoRecommend.hidden = true
-            storeGraph()
-            drawing = deriveGraph(graph)
-            renderScore()
-          }
-          cond.value = block.arms[index].cond
-        })
-        lane.append(mark(armId(block.id, index), cond))
-      } else {
-        lane.append(mark(armId(block.id, index), dom('span', 'lane-label', t('支路 {0}', index + 1))))
-      }
-      lane.append(renderTrack(arm, armName))
-      arms.append(lane)
-    })
-    group.append(arms)
-    if (block.kind === 'parallel' || block.merge) {
-      const caption = block.kind === 'parallel' ? t('等齐汇合') : t('选中支路汇合')
-      group.append(mark(joinId(block.id), dom('div', 'terminal join', caption)))
-    }
-  }
-  return group
-}
-
-function renderTrack(track: Track, name: string) {
-  const lane = dom('div', 'track')
-  for (let index = 0; index <= track.length; index++) {
-    lane.append(destination({ kind: 'track', track, index }, 'insert', t('{0}插入点 {1}', name, index + 1), '＋'))
-    if (index < track.length) lane.append(renderBlock(track[index], track, name))
-  }
-  return lane
-}
-
-function renderBoard() {
-  cancelAnimationFrame(landingFrame)
-  clearTimeout(settleTimer)
-  anchors = new Map()
-  insertions = new Map()
-  drawing = deriveGraph(graph)
-  const position = viewport.scrollTop
-  tracks.replaceChildren(
-    mark(entryId, dom('div', 'terminal', t('入口'))),
-    renderTrack(graph.track, t('主轨道')),
-    mark(exitId, dom('div', 'terminal', t('结束'))),
-  )
-  viewport.scrollTop = position
-  redraw()
-}
-
-const percent = (value: number) => `${scoreFormat.format(value)}%`
-
-function applyPathHints(result?: ScoreResult) {
-  for (const node of hintNodes) {
-    node.classList.remove('path-focus')
-    if (node.classList.contains('insert')) node.removeAttribute('title')
-  }
-  hintNodes = new Set()
-  routes = new Set()
-  if (result) {
-    const hints = pathHints(ontology, result, drawing, entries)
-    routes = hints.routes
-    for (const id of hints.targets) {
-      const node = anchors.get(id)
-      if (node) hintNodes.add(node)
-      const insertion = insertions.get(id)
-      if (insertion) {
-        const needed = hints.prerequisites.get(id) ?? []
-        const names = catalog.filter(component => component.placements.includes('op')
-          && component.capabilities.some(capability => needed.includes(capability))).map(component => t(component.name))
-        insertion.title = names.length ? t('在此之前补上：{0}', names.join(' / ')) : t('在此之前补上前置步骤')
-        hintNodes.add(insertion)
-      }
-    }
-    for (const component of catalog) {
-      if (component.placements.includes('op') && component.capabilities.some(capability => hints.sources.has(capability))) {
-        const node = palettePieces.get(component.id)
-        if (node) hintNodes.add(node)
-      }
-    }
-    for (const node of hintNodes) node.classList.add('path-focus')
-  }
-  redraw()
-  return routes.size > 0
-}
-
-function renderScore(withFeedback = false) {
-  const level = cases[activeLevel]
-  const challengePolicy = level.challenge
-  const constraints = [...ontology.constraints, ...(level.layout ?? []).map(item => ({ ...item, hard: true, note: undefined }))]
-  grade.hidden = !challenge
-  const previous = shownScore
-  shownScore = challenge && !graded ? undefined : evaluateLevel(
-    ontology, graph, catalog, challenge ? challengePolicy : { id: 'live@1' }, level.layout,
-  )
-  markdownButton.disabled = cardButton.disabled = shareButton.disabled = !shownScore
-  const focused = applyPathHints(shownScore)
-  const overview = dom('div', 'requirements')
-  overview.append(dom('h3', '', t(ontology.title)))
-  for (const fact of ontology.facts) {
-    overview.append(dom('p', 'hint', t(fact.text)), sourceButton(fact.source))
-  }
-  if (challenge && challengePolicy.complexityCap !== undefined) overview.append(dom('p', 'hint', t('复杂度上限 {0}', challengePolicy.complexityCap)))
-  scorePanel.replaceChildren(overview)
-  if (!shownScore) {
-    const requirements = dom('ul', 'checks')
-    for (const constraint of constraints) {
-      const item = dom('li', '', t(constraint.label))
-      if (constraint.note) item.append(dom('p', 'hint', t('适用条件 · {0}', constraint.note)))
-      item.append(sourceButton(constraint.source))
-      requirements.append(item)
-    }
-    scorePanel.append(requirements)
-    scorePanel.append(dom('p', 'score-message', t('搭完后点击「评分」查看结果。')))
-    renderReview()
-    return
-  }
-  const result = shownScore
-  const summary = dom('div', 'score-summary')
-  const score = dom('span', 'score-value', scoreFormat.format(result.total))
-  summary.append(
-    score,
-    dom('span', result.passed ? 'pass' : 'pending', result.passed ? t('已通关') : t('未通关')),
-  )
-  scorePanel.append(summary)
-  if (challenge) {
-    const award = challengeAward(result, recommendation.minimum)
-    const row = dom('div', 'challenge-award')
-    const stars = dom('span', 'challenge-stars', '★'.repeat(award.stars) + '☆'.repeat(3 - award.stars))
-    stars.setAttribute('role', 'img')
-    stars.setAttribute('aria-label', t('{0} 星', award.stars))
-    row.append(stars, dom('strong', '', t(award.title)))
-    if (award.overkill) row.append(dom('span', 'overkill-stamp', 'OVERKILL!'))
-    scorePanel.append(row)
-  }
-  if (withFeedback) {
-    animateScore(summary, score, previous?.total ?? 0, result.total)
-    if (result.passed && !previous?.passed) {
-      showMascot('clear')
-      celebrate()
-      sound('clear')
-    }
-  }
-  if (result.hardConflict) scorePanel.append(dom('p', 'score-message error', t('硬约束冲突，本次否决。')))
-  if (result.overBudget) scorePanel.append(dom('p', 'score-message error', t('超过挑战复杂度上限。')))
-  if (focused) scorePanel.append(dom('p', 'score-message path-message', t('在橙色路径上补齐前置步骤。')))
-  const metrics = dom('dl', 'metrics')
-  for (const [label, value] of [
-    [t('匹配度'), `${percent(result.match[0])} – ${percent(result.match[1])}`],
-    [t('证据置信分'), percent(result.confidence)],
-    [t('复杂度'), t('{0}（{1} 个组件）', result.complexity.total, result.complexity.components)],
-  ]) {
-    metrics.append(dom('dt', '', label), dom('dd', '', value))
-  }
-  const checks = dom('ul', 'checks')
-  result.checks.forEach((check, index) => {
-    const constraint = constraints[index]
-    const row = dom('li', check.state)
-    row.append(dom('strong', '', `${t(verdictLabels[check.state])} · ${t(constraint.label)}`), dom('p', '', t(check.reason)))
-    if (constraint.note) row.append(dom('p', 'hint', t('适用条件 · {0}', constraint.note)))
-    if (check.state !== 'satisfied' && constraint.rule.kind === 'before') {
-      const first = operationsByAbility.get(constraint.rule.first)
-      const then = operationsByAbility.get(constraint.rule.then)
-      if (first && then) row.append(dom('p', 'path-step', `${t(first)} → ${t(then)}`))
-    }
-    row.append(sourceButton(constraint.source))
-    checks.append(row)
-  })
-  scorePanel.append(metrics, checks)
-  renderReview()
-  return result
-}
-
-function renderReview() {
-  if (!ontology.review?.length) return
-  const review = dom('details', 'review')
-  review.append(dom('summary', '', t('导入待确认（{0}）', ontology.review.length)))
-  const list = dom('ul')
-  for (const source of ontology.review) {
-    const row = dom('li', '', source.quote)
-    row.append(sourceButton(source))
-    list.append(row)
-  }
-  review.append(list)
-  scorePanel.append(review)
-}
-
-function resetPieceHint() {
-  hintIndex = 0
-  nextPiece.hidden = true
-}
-
-function renderExtensions() {
-  extensions.replaceChildren(...recommendation.extensions.map(text => dom('p', 'hint', text)))
-  if (!recommendation.best) extensions.append(dom('p', 'hint', t('还没有能证明满足硬约束的推荐。')))
-}
-
-function recommendationForLevel() {
-  if (!Object.hasOwn(offlineRecommendations, ontology.id)) return recommend(cases[activeLevel], ontology, catalog)
-  const { zh, en } = offlineRecommendations[ontology.id]
-  return currentLanguage() === 'zh' ? zh : { ...zh, extensions: en }
-}
-
-function syncRecommendation() {
-  recommendation = recommendationForLevel()
-  recommendButton.disabled = hintButton.disabled = !recommendation.best
-  renderExtensions()
-  beforeApply = undefined
-  undoRecommend.hidden = true
-  resetPieceHint()
-}
-
-function graphChanged(preserveUndo = false, placed = false) {
-  const wasPassing = shownScore?.passed
-  clearSelection()
-  graded = false
-  resetPieceHint()
-  if (!preserveUndo) {
-    beforeApply = undefined
-    undoRecommend.hidden = true
-  }
-  storeGraph()
-  renderBoard()
-  renderScore(true)
-  if (isOverkill()) showMascot('overkill')
-  else if (placed && (wasPassing || !shownScore?.passed)) showMascot(shownScore?.hardConflict ? 'sad' : 'happy')
-  else if (!shownScore?.passed) showMascot('idle')
-}
-
-const levelIcons: PixelIcon[] = ['retrieval', 'tool-protocol', 'orchestration', 'memory', 'guardrail', 'agent-sdk', 'observability', 'evaluation', 'knife']
-
-function levelStars(id: string) {
-  if (!bestStars.has(id)) bestStars.set(id, Math.max(0, Math.min(3, Number(restoreChoice('stars:' + id)) || 0)))
-  return bestStars.get(id)!
-}
-
-function renderMap() {
-  levelMap.replaceChildren()
-  const grid = dom('div', 'map-grid')
-  levelMap.append(grid)
-  let cards = grid
-  cases.forEach((level, index) => {
-    if (index === levels.length) {
-      cards = dom('div', 'map-grid')
-      levelMap.append(dom('h3', '', t('我的关卡')), cards)
-    }
-    const stars = levelStars(level.ontology.id)
-    const card = button('map-card', '', () => {
-      mapDialog.close()
-      clearShareHash()
-      activateLevel(index)
-    })
-    card.setAttribute('aria-current', String(index === activeLevel))
-    const count = dom('span', 'map-stars', '★'.repeat(stars) + '☆'.repeat(3 - stars))
-    count.setAttribute('role', 'img')
-    count.setAttribute('aria-label', t('{0} 星', stars))
-    card.append(
-      pixel(levelIcons[index] ?? 'step'),
-      dom('strong', '', t(level.ontology.title)),
-      count,
-      dom('span', 'map-open-state', t('关卡未锁定')),
+function mascot(mood: 'idle' | 'happy' | 'sad' | 'clear' | 'overkill', line: string) {
+  el('mascot').dataset.mood = mood
+  el('mascot-line').textContent = line
+  if ((mood === 'happy' || mood === 'clear') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el('mascot-art').querySelector('.chick')?.animate(
+      [{ transform: 'translateY(0)' }, { transform: 'translateY(-9px)' }, { transform: 'translateY(0)' }],
+      { duration: 320, easing: 'steps(5, end)' },
     )
-    cards.append(card)
-  })
+  }
 }
 
-function activateLevel(index: number, notice?: string, shared?: SharedSolution) {
-  activeLevel = index
-  const level = cases[activeLevel]
-  const id = level.ontology.id
-  visitingShare = Boolean(shared)
-  if (!shared) saveChoice('level', id)
-  const cached = drafts.get(id)
-  if (shared) {
-    graph = { v: 1, id: `${id}-draft`, track: shared.track }
-  } else if (cached) {
-    graph = cached
-  } else {
-    const draft = restoreDraft(id, catalog)
-    graph = draft.value
-    drafts.set(id, graph)
-    notice = [notice, draft.notice].filter(Boolean).join(' ')
-  }
-  storageMessage(notice)
-  showMascot('idle')
-  const chosen = shared?.caseId ?? restoreChoice(`variant:${id}`)
-  ontology = level.variants?.find(({ ontology }) => ontology.id === chosen)?.ontology ?? level.ontology
-  clearSelection()
-  clearHighlight()
-  dragged = undefined
-  shownScore = undefined
-  graded = false
-  viewport.scrollTop = 0
-  say('')
-  friend.hidden = !shared
-  syncRecommendation()
-  renderLevelCopy()
-  renderBoard()
-  const score = renderScore()
-  if (isOverkill()) showMascot('overkill')
-  else if (score?.passed) showMascot('clear')
+function readDraft(puzzle: Puzzle): Design {
+  try {
+    const raw = localStorage.getItem(draftKey(puzzle))
+    const value: unknown = raw ? JSON.parse(raw) : undefined
+    if (!designError(value, puzzle, approachesV2)) return value as Design
+  } catch { /* A blocked browser store still allows editing in this tab. */ }
+  return emptyDesign()
 }
 
-function renderLevelCopy() {
-  const level = cases[activeLevel]
-  const id = level.ontology.id
-  levelName.textContent = t(ontology.title)
-  if (!friend.hidden) {
-    const result = evaluateLevel(ontology, graph, catalog, level.challenge, level.layout)
-    const { stars } = challengeAward(result, recommendation.minimum)
-    friend.textContent = t('好友的解法：{0} 块 / {1} 星，你能更简单吗？', result.complexity.blocks, stars)
+function update(message: string, focus?: string, animate = true) {
+  score = undefined
+  result.hidden = true
+  if (!shared) {
+    try { localStorage.setItem(draftKey(puzzle), JSON.stringify(design())) }
+    catch { message += t(' 草稿仅保留在本标签页。', ' Your draft is only saved in this tab.') }
   }
-  const imported = ontology.id.startsWith('personal-')
-  ontologyPanel.replaceChildren(...(imported ? [ontologyGraph(ontology, catalog)] : []))
-  shareButton.title = imported ? t('链接包含关卡名称和评分规则') : ''
-  cardButton.title = shareButton.title
-  variants.replaceChildren()
-  variants.hidden = !level.variants?.length
-  if (level.variants) {
-    const group = dom('div', 'variant-switch')
-    group.setAttribute('role', 'group')
-    group.setAttribute('aria-label', t('业务要求'))
-    group.append(dom('span', 'hint', t('业务要求')))
-    const options = level.variants.map(variant => {
-      const option = button('', t(variant.label), () => {
-        if (ontology.id === variant.ontology.id) return
-        ontology = variant.ontology
-        if (!visitingShare) saveChoice(`variant:${id}`, ontology.id)
-        friend.hidden = true
-        graded = false
-        syncRecommendation()
-        renderLevelCopy()
-        renderScore(true)
-      })
-      group.append(option)
-      return option
+  renderCanvas(animate)
+  if (focus) board.focus(focus)
+  mascot('happy', t('咔哒，方案更新了！', 'Design updated!'))
+  say(message)
+}
+
+function commit(next: Design | undefined, message: string, focus?: string) {
+  const invalid = next ? designError(next, puzzle, approachesV2) : t('积木留在原位。', 'The block stayed in place.')
+  if (invalid) {
+    say(invalid)
+    picker.error(invalid)
+    return false
+  }
+  if (!next) return false
+  if (history.commit(next)) update(message, focus)
+  return true
+}
+
+function changeHistory(action: 'undo' | 'redo') {
+  if (history[action]()) update(action === 'undo' ? t('已撤销。', 'Edit undone.') : t('已重做。', 'Edit redone.'))
+}
+
+function renderContract() {
+  el('puzzle-title').textContent = puzzle.title
+  el('industry').textContent = puzzle.industry
+  el('example-in').textContent = puzzle.example.input
+  el('example-out').textContent = puzzle.example.output
+  const change = el('puzzle-change')
+  change.hidden = !puzzle.change
+  if (puzzle.change) change.replaceChildren(dom('strong', '', t('本题变化', 'What changed')), puzzle.change)
+  el('facts').replaceChildren(...puzzle.facts.filter(fact => fact !== puzzle.change).map(fact => dom('li', '', fact)))
+  const { peakRps, p95Ms, budgetMilli, knowledgeUpdates } = puzzle.redlines
+  el('redlines').replaceChildren(...[
+    t('峰值 ' + peakRps + ' 次/秒', 'Peak ' + peakRps + ' req/s'), 'P95 ≤ ' + p95Ms + ' ms',
+    t('单次 ≤ ' + budgetMilli / 1000 + ' 倍', 'Per request ≤ ' + budgetMilli / 1000 + '×'), knowledgeUpdates,
+  ].map(text => dom('span', 'v2-badge', text)))
+  el('starter').hidden = !puzzle.examples.starter
+  el('assumptions').textContent = puzzle.assumptions
+  const samples = el('samples')
+  samples.replaceChildren(...puzzle.samples.map(sample => {
+    const node = button('v2-sample', sample.label, () => selectSample(selectedSample?.id === sample.id ? undefined : sample))
+    node.append(dom('span', '', sample.share + '%'))
+    node.dataset.sample = sample.id
+    node.setAttribute('aria-pressed', 'false')
+    return node
+  }))
+}
+
+function selectSample(sample?: Sample, navigate = true) {
+  selectedSample = sample
+  renderTrace()
+  if (sample && navigate) viewport.scrollIntoView({ block: 'nearest' })
+}
+
+function renderTrace() {
+  const sample = selectedSample
+  for (const node of el('samples').querySelectorAll<HTMLElement>('button')) {
+    node.setAttribute('aria-pressed', String(node.dataset.sample === sample?.id))
+  }
+  const focus = el('trace-label')
+  focus.hidden = !sample
+  const foundations = el('foundation')
+  for (const card of foundations.querySelectorAll('.v2-foundation-card')) card.classList.remove('v2-traced')
+  if (sample) {
+    const visited = new Set(trace(design().root, sample.facts).executed.map(step => step.id))
+    const memory = design().memory
+    const reading = memory && visited.has(memory.readAt)
+    const writing = memory && visited.has(memory.writeAt)
+    if (design().runtime) foundations.querySelector('[data-base="runtime"]')?.classList.add('v2-traced')
+    if (reading || writing) foundations.querySelector('[data-base="memory"]')?.classList.add('v2-traced')
+    el('trace-name').textContent = [sample.label, reading && t('读记忆', 'Read memory'),
+      writing && t('写记忆', 'Write memory')].filter(Boolean).join(' · ')
+  }
+  board.trace(sample)
+}
+
+function renderFoundation() {
+  const steps = stepsIn(design().root)
+  const base = el('foundation')
+  base.replaceChildren(...(['runtime', 'memory'] as const).map(kind => {
+    const group = dom('div', 'v2-foundation-card')
+    group.dataset.base = kind
+    const title = kind === 'runtime' ? t('运行时', 'Runtime') : t('记忆', 'Memory')
+    const choice = design()[kind]
+    const select = button('v2-base-pick', choice ? selectionName(choice) : t('+ 选择', '+ Choose'), () => openPick({ kind }, select))
+    select.setAttribute('aria-label', choice ? t('更换' + title, 'Change ' + title) : t('选择' + title, 'Choose ' + title))
+    select.disabled = kind === 'memory' && !steps.length
+    const heading = dom('div', 'v2-base-head')
+    heading.append(pixel(kind === 'memory' ? 'memory' : 'orchestration'), dom('span', '', title), select)
+    if (choice) {
+      const remove = button('v2-remove', '×', () => commit(setFoundation(design(), kind), t('已移除' + title + '。', 'Removed ' + title + '.')))
+      remove.setAttribute('aria-label', t('移除' + title, 'Remove ' + title))
+      heading.append(remove)
+    }
+    group.append(heading)
+    if (!choice) group.append(dom('p', 'v2-base-hint v2-hint', kind === 'runtime'
+      ? t('默认按流程顺序执行。', 'Runs the flow as drawn by default.')
+      : steps.length ? t('默认不保留记录。', 'Keeps no records by default.')
+        : t('先加流程步骤，再指定从哪一步读、写。', 'Add a step to choose when to read and write.')))
+    const memory = kind === 'memory' && design().memory
+    if (memory) {
+      const bindings = dom('div', 'v2-bindings')
+      for (const [key, label] of [['writeAt', t('写入步骤', 'Write after')], ['readAt', t('读取步骤', 'Read before')]] as const) {
+        const menu = dom('select')
+        const row = dom('label', '', label)
+        steps.forEach((step, index) => menu.append(new Option((index + 1) + '. ' + selectionName(step), step.id)))
+        menu.value = memory[key]
+        menu.addEventListener('change', () => {
+          commit({ ...design(), memory: { ...memory, [key]: menu.value } }, t('已更新记忆时机。', 'Updated memory timing.'))
+          base.querySelector<HTMLSelectElement>(`[data-base="memory"] select[data-binding="${key}"]`)?.focus()
+        })
+        menu.dataset.binding = key
+        row.append(menu)
+        bindings.append(row)
+      }
+      group.append(bindings)
+    }
+    return group
+  }))
+}
+
+function renderCanvas(animate = false) {
+  renderFoundation()
+  board.render(design(), puzzle, animate)
+  renderTrace()
+  undo.disabled = !history.canUndo
+  redo.disabled = !history.canRedo
+  const count = stepsIn(design().root).length
+  el('step-count').textContent = count + ' / ' + puzzle.limits.steps + t(' 步', ' steps')
+}
+
+function switchPuzzle(next: Puzzle, incoming?: Design) {
+  if (chooser.open) picker.close()
+  const shareDialog = el<HTMLDialogElement>('share-dialog')
+  if (shareDialog.open) shareDialog.close()
+  puzzle = next
+  selector.value = puzzle.id
+  shared = Boolean(incoming)
+  const persisted = undoable.get(puzzle.id) ?? editHistory(readDraft(puzzle))
+  history = incoming ? editHistory(incoming) : persisted
+  if (!incoming) undoable.set(puzzle.id, persisted)
+  scorer = makeScorer(puzzle, approachesV2)
+  selectedSample = undefined
+  board.trace()
+  score = undefined
+  result.hidden = true
+  viewport.scrollLeft = 0
+  el<HTMLDetailsElement>('examples-panel').open = !matchMedia('(max-width: 700px)').matches
+  el<HTMLDetailsElement>('samples-panel').open = false
+  renderContract()
+  renderCanvas()
+  say(incoming ? t('已载入分享的方案。', 'Shared design loaded.') : '')
+  mascot('idle', t('选一个落点，开始搭。', 'Use + to place a step.'))
+}
+
+function findItem(id: string, root = design().root, depth = 0): { item: ReturnType<typeof design>['root']['items'][number]; depth: number } | undefined {
+  for (const item of root.items) {
+    if (item.id === id) return { item, depth }
+    if (!isStep(item)) for (const lane of lanesOf(item)) {
+      const match = findItem(id, lane, depth + 1)
+      if (match) return match
+    }
+  }
+}
+
+const itemTitle = (item: ReturnType<typeof design>['root']['items'][number]) => isStep(item) ? selectionName(item)
+  : item.kind === 'all' ? t('同时跑', 'Run in parallel') : t('条件组', 'Conditional branch')
+const laneLabel = (index: number) => t('第 ' + index + ' 路', 'Branch ' + index)
+const laneNames = (group: Group) => lanesOf(group).map((lane, index) =>
+  laneLabel(index + 1) + (lane.items.length ? ' · ' + itemTitle(lane.items[0]) : ''))
+
+function editPlacement(target: TrackTarget, trigger: HTMLElement, moving?: string, focusSearch = false) {
+  const pieceId = moving ?? id('s')
+  const groupId = id('g')
+  const finish = (mode?: GroupMode) => {
+    if (moving) {
+      if (commit(placeItem(design(), target, moving, groupId, mode), t('已移动积木。', 'Block moved.'), moving)) {
+        play('insert')
+        if (chooser.open) picker.close()
+      }
+    } else {
+      choose(target, trigger, pieceId, choice => placeItem(design(), target, { id: pieceId, ...choice }, groupId, mode), focusSearch)
+    }
+  }
+  if (target.kind === 'next') return finish()
+  const found = findItem(target.kind === 'beside' ? target.item : target.group)
+  if (!found) return
+  if (target.kind === 'beside') {
+    if (found.depth >= puzzle.limits.depth) return say(t('分叉最多嵌套 ' + puzzle.limits.depth + ' 层。', 'Branches can nest up to ' + puzzle.limits.depth + ' levels.'))
+    if (moving === target.item) return say(t('积木留在原位。', 'The block stayed in place.'))
+    picker.configure(puzzle, [laneLabel(1) + ' · ' + itemTitle(found.item), laneLabel(2) + ' · ' + t('新积木', 'new step')], undefined, trigger, finish)
+  } else if (!isStep(found.item)) {
+    const group = found.item
+    const names = laneNames(group)
+    if (names.length >= puzzle.limits.lanes) return
+    const initial = modeOf(group)
+    if (initial.kind === 'route') {
+      names.splice(-1, 0, t('新一路', 'New branch'))
+      initial.values = [...initial.values, []]
+    } else names.push(t('新一路', 'New branch'))
+    picker.configure(puzzle, names, initial, trigger, finish)
+  }
+}
+
+function openPick(target: Target, trigger: HTMLElement, focusSearch = false) {
+  if (target.kind === 'runtime' || target.kind === 'memory') {
+    if (target.kind === 'memory' && !stepsIn(design().root).length) {
+      return say(t('先添加步骤，再指定记忆读写。', 'Add a step first so you can tell memory where to read and write.'))
+    }
+    choose(target, trigger, target.kind, choice => setFoundation(design(), target.kind, choice), focusSearch)
+  } else if (stepsIn(design().root).length >= puzzle.limits.steps) {
+    say(t('本题最多 ' + puzzle.limits.steps + ' 步。删除一步后可继续添加。', 'This puzzle allows ' + puzzle.limits.steps + ' steps. Remove a step to add another.'))
+  } else editPlacement(target as TrackTarget, trigger, undefined, focusSearch)
+}
+
+function choose(target: Target, trigger: HTMLElement, pieceId: string, apply: (choice: Selection) => Design | undefined, focusSearch: boolean) {
+  const kind = target.kind
+  const options: PickOption[] = []
+  const categoryMatches = (category: string) => kind === 'runtime' || kind === 'memory' ? category === kind
+    : category !== 'runtime' && category !== 'memory'
+  const searchable = (choice: Selection) => {
+    const approach = approachesV2.get(choice.approachId)!
+    const ids = choice.projectId ? [choice.projectId] : approach.projectIds
+    return [approach.id, approach.name, approach.en.name, approach.fit, categoriesText[approach.category],
+      ...ids.map(id => projects.get(id)?.name ?? id)].join(' ')
+  }
+  const offered = new Set<string>()
+  const baseline = scorer.evaluate(design())
+  for (const candidate of puzzle.candidates) {
+    if (!categoryMatches(scorer.profile(candidate).category)) continue
+    const choice: Selection = { approachId: candidate.approachId,
+      ...(candidate.projectId ? { projectId: candidate.projectId } : {}) }
+    offered.add(choice.approachId)
+    const draft = apply(choice)
+    const option: PickOption = { choice, name: selectionName(choice), text: searchable(choice), reasons: [], candidate }
+    if (!draft || designError(draft, puzzle, approachesV2)) {
+      option.reasons = [t('落点超出本题允许的结构', 'This placement is outside the puzzle limits.')]
+    } else {
+      const fit = candidateFit(candidate, pieceId, draft, scorer, approachesV2, puzzle.samples)
+      option.reasons = [...new Set([...fit.notes, ...costWarnings(baseline, fit.result)])]
+      option.result = fit.result
+      option.useful = fit.useful
+      option.reached = fit.reached
+    }
+    options.push(option)
+  }
+  for (const approach of architectureV2.approaches) {
+    if (!categoryMatches(approach.category) || offered.has(approach.id)) continue
+    const choice = { approachId: approach.id }
+    options.push({ choice, name: approach.name, text: searchable(choice), reasons: [t('不在本题的候选范围内', 'Unavailable in this puzzle')] })
+  }
+  const title = kind === 'runtime' ? t('选运行时', 'Choose a runtime') : kind === 'memory' ? t('选记忆', 'Choose memory') : t('选一个做法', 'Choose an approach')
+  picker.choose(title, options, puzzle, scorer, trigger, choice => {
+    if (commit(apply(choice), t('已选用「' + selectionName(choice) + '」。', 'Added ' + selectionName(choice) + '.'),
+      kind === 'memory' || kind === 'runtime' ? undefined : pieceId)) {
+      picker.close()
+      if (kind !== 'memory' && kind !== 'runtime') board.focus(pieceId, false)
+      else el('foundation').querySelector<HTMLButtonElement>(`[data-base="${kind}"] .v2-base-pick`)?.focus()
+      play('snap')
+    }
+  }, focusSearch)
+}
+
+function grade() {
+  score = scorer.score(design(), scoreReference())
+  if (score.beatsRecommendation) debunked.add(puzzle.id)
+  result.hidden = false
+  const best = reference()
+  const removable = score.deletions.filter(change => change.removable)
+  const award = dom('div', 'v2-award')
+  const stars = dom('strong', 'v2-stars', '★'.repeat(score.stars) + '☆'.repeat(3 - score.stars))
+  stars.setAttribute('aria-label', t(score.stars + ' 星', score.stars + ' out of 3 stars'))
+  const total = puzzle.samples.length
+  const cleared = score.error ? 0 : total - score.failures.length
+  award.append(stars, dom('strong', '', t(`${cleared} / ${total} 个样例通过`, `${cleared} of ${total} cases passed`)))
+  if (score.beatsRecommendation) award.append(dom('strong', 'v2-badge', t('超越官方推荐', 'Beat the recommendation')))
+  if (score.passed && removable.length) award.append(dom('strong', 'overkill-stamp', 'OVERKILL!'))
+
+  const failed = dom('div', 'v2-failures')
+  failed.hidden = score.passed
+  if (!score.passed) {
+    const affected = score.failures.reduce((sum, failure) => sum + failure.share, 0)
+    failed.append(dom('h3', '', score.error ? t('方案无法评分', 'This design cannot be scored')
+      : t(`未通过的样例占 ${affected}% 流量`, `Failed cases account for ${affected}% of traffic`)))
+    if (score.error) failed.append(dom('p', '', score.error))
+    const groups = new Map<string, typeof score.failures>()
+    for (const failure of score.failures) {
+      const reason = failure.reasons.join(' ')
+      const group = groups.get(reason) ?? []
+      group.push(failure)
+      groups.set(reason, group)
+    }
+    for (const [reason, failures] of groups) {
+      const list = dom('div', 'v2-failure-group')
+      list.append(dom('p', '', reason))
+      for (const failure of failures) {
+        const sample = puzzle.samples.find(item => item.id === failure.id)!
+        list.append(button('v2-failed-sample', failure.label + ' · ' + failure.share + '%', () => selectSample(sample)))
+      }
+      failed.append(list)
+    }
+  }
+
+  const why = dom('p', 'v2-result-why')
+  const differs = puzzle.priorities.find(key => best?.costs && score!.costs[key] !== best.costs[key])
+  if (score.error) why.textContent = t('调整画布后再交卷。', 'Adjust the canvas and submit again.')
+  else if (!score.passed) why.textContent = t('任何样例未通过都得 0 星。点下方样例，查看它在画布上经过的步骤。',
+    'Any failing case means zero stars. Select a failed case below to see its path on the canvas.')
+  else if (score.beatsRecommendation) why.textContent = t('所有样例通过，你的方案更省。这次判卷已暂停最优标记。',
+    'Every case passed and your design costs less. The optimal badge is suspended for this result.')
+  else if (score.stars === 3) why.textContent = t('所有样例通过，成本与推荐并列，拿到 3 星。',
+    'Every case passed and your costs match the recommendation. You earned three stars.')
+  else if (removable.length) why.textContent = t('所有样例通过，删掉下面标出的环节还能降低成本，拿到 1 星。',
+    'Every case passed. Removing one of the parts below would lower cost, so this design earns one star.')
+  else if (differs && best?.costs) {
+    const gap = metricValue(differs, score.costs[differs] - best.costs[differs])
+    const metric = metricNames[differs]
+    why.textContent = t(`所有样例通过，拿到 2 星。按本题的比较顺序，你的「${metric}」先拉开差距，比推荐多 ${gap}。`,
+      `Every case passed. ${metric} is the first difference in this puzzle’s ranking, at ${gap} above the recommendation. You earned two stars.`)
+  } else why.textContent = t('所有样例通过，逐项删减未找到更省的方案，拿到 2 星。',
+    'Every case passed. No single removal saved cost, so this design earns two stars.')
+
+  const costs = dom('div', 'v2-costs')
+  if (score.passed) {
+    costs.append(dom('h3', '', t('成本比较', 'Cost comparison')))
+    const table = dom('table', 'v2-cost-table')
+    const head = dom('tr')
+    head.append(...[
+      t('依次比较', 'Compare in order'), t('你的方案', 'Your design'),
+      score.proven ? t('已证最优', 'Proven best') : t('推荐方案', 'Recommendation'),
+    ].map(text => dom('th', '', text)))
+    table.createTHead().append(head)
+    const rows = table.createTBody()
+    for (const key of puzzle.priorities) {
+      const row = rows.insertRow()
+      if (differs === key) row.className = 'v2-cost-difference'
+      row.append(dom('th', '', metricNames[key]), dom('td', '', metricValue(key, score.costs[key])),
+        dom('td', '', best?.costs ? metricValue(key, best.costs[key]) : '—'))
+    }
+    costs.append(table)
+  }
+
+  const advice = dom('div', 'v2-advice')
+  if (removable.length) {
+    advice.append(dom('h3', '', t('这些环节可以省掉', 'Parts you can drop')))
+    for (const change of removable) {
+      const first = puzzle.priorities.find(key => change.costs[key] !== score!.costs[key])
+      const saving = first ? metricValue(first, score.costs[first] - change.costs[first]) : ''
+      advice.append(dom('p', '', change.label + (first
+        ? t(` · ${metricNames[first]}少 ${saving}`, ` · ${saving} less (${metricNames[first]})`) : '')))
+    }
+  }
+  const impacts = dom('details', 'v2-impacts v2-contract-extra')
+  const necessary = score.deletions.filter(change => change.failures.some(failure =>
+    !score!.failures.some(current => current.id === failure.id)))
+  if (necessary.length) {
+    impacts.append(dom('summary', '', t('删掉一步会影响哪些样例？', 'What breaks if you remove a part?')))
+    const list = dom('ul')
+    for (const change of necessary) {
+      const affected = change.failures.filter(failure => !score!.failures.some(current => current.id === failure.id))
+      const share = affected.reduce((sum, failure) => sum + failure.share, 0)
+      list.append(dom('li', '', t(`去掉「${change.label}」：`, `Without ${change.label}: `)
+        + affected.map(failure => failure.label).join(t('、', ', ')) + ` (${share}%)`))
+    }
+    impacts.append(list)
+  }
+
+  const recommendations = dom('div', 'v2-best')
+  if (best?.best.length) {
+    recommendations.append(dom('h3', '', score.proven ? t('已证最优方案', 'Proven optimal designs') : t('官方推荐', 'Recommended designs')),
+      dom('p', 'v2-hint', t('构建时已搜索本题允许的方案，用和你交卷时相同的规则评分。展开可先看流程。',
+        'The build searches the allowed designs and scores them with the same rules as your submission. Expand an option to preview its flow.')))
+    best.best.forEach((recommended, index) => {
+      const preview = dom('details', 'v2-recommendation')
+      preview.append(dom('summary', '', t('方案 ' + (index + 1), 'Design ' + (index + 1))))
+      const setup = [recommended.runtime && selectionName(recommended.runtime), recommended.memory && selectionName(recommended.memory)].filter(Boolean)
+      if (setup.length) preview.append(dom('p', 'v2-hint', t('按需配置 · ', 'Setup · ') + setup.join(' / ')))
+      preview.append(dom('pre', '', trackLines(recommended.root).join('\n')),
+        button('v2-secondary', t('套用到画布', 'Apply to canvas'), () => {
+          if (commit(recommended, t('已套用推荐。按撤销可回到你的方案。', 'Applied the recommendation. Use Undo to restore your design.'))) {
+            el('canvas').scrollIntoView({ block: 'start' })
+          }
+        }))
+      recommendations.append(preview)
     })
-    function sync() {
-      options.forEach((option, position) => option.setAttribute('aria-pressed', String(level.variants![position].ontology.id === ontology.id)))
-    }
-    sync()
-    variants.append(group)
   }
-}
-
-function clearShareHash() {
-  if (!isShareHash(location.hash)) return
-  const url = new URL(location.href)
-  url.hash = ''
-  history.replaceState(null, '', url)
-}
-
-mapOpen.prepend(pixel('map'))
-document.querySelector('#brand')!.prepend(pixel('chick'))
-mascotArt.append(pixel('chick', 'chick'), pixel('knife', 'cleaver'))
-shelfOpen.prepend(pixel('step'))
-document.querySelector('#board')!.setAttribute('tabindex', '-1')
-mapOpen.addEventListener('click', () => { renderMap(); mapDialog.showModal() })
-shelfOpen.addEventListener('click', () => setShelf(shelf.dataset.open !== 'true'))
-shelfClose.addEventListener('click', () => setShelf(false))
-narrow.addEventListener('change', () => { shelf.dataset.open = 'false'; shelfOpen.setAttribute('aria-expanded', 'false') })
-document.querySelector('#tutorial-skip')!.addEventListener('click', finishTutorial)
-document.querySelector('#tutorial-next')!.addEventListener('click', () => {
-  if (tutorialStep === 2) {
-    finishTutorial()
-    setMode(true)
+  result.replaceChildren(dom('h2', '', t('判卷结果', 'Results')), award, why, failed, costs, advice, impacts, recommendations)
+  if (score.passed) {
+    mascot(removable.length ? 'overkill' : 'clear', removable.length
+      ? t('能过关，还能更省。', 'It works and can be simpler.') : t('样例全过了！', 'Every case passed!'))
+    play('clear')
+    celebrate()
   } else {
-    tutorialStep++
-    renderTutorial()
+    mascot('sad', t('从没通过的样例找线索。', 'Check the cases that failed.'))
+    play('error')
   }
-})
-languageButton.addEventListener('click', () => {
-  clearSelection()
-  setLanguage(currentLanguage() === 'zh' ? 'en' : 'zh')
-  saveChoice('language', currentLanguage())
-  translatePage()
-  renderPalette()
-  recommendation = recommendationForLevel()
-  renderExtensions()
-  nextPiece.hidden = true
-  renderLevelCopy()
-  renderBoard()
-  renderScore()
-  say('')
-})
-setupImport(catalog, pack => {
-  personalPacks.push(pack)
-  cases.push(personalLevel(pack))
-  const index = cases.length - 1
-  const saved = savePersonal(personalPacks)
-  clearShareHash()
-  activateLevel(index, saved ? undefined : t('关卡无法写入浏览器存储，本次导入只保留在当前页面。'))
-  say(t('已加入「我的关卡」。'))
-})
-
-recommendButton.addEventListener('click', () => {
-  const track = recommendation.best?.track
-  if (!track) return
-  if (JSON.stringify(graph.track) === JSON.stringify(track)) return say(t('轨道已是这套最简方案。'))
-  beforeApply = structuredClone(graph.track)
-  undoRecommend.hidden = false
-  graph.track = structuredClone(track)
-  graphChanged(true)
-  say(t('最简方案已套用。'))
-  sound('snap')
-})
-undoRecommend.addEventListener('click', () => {
-  if (!beforeApply) return
-  graph.track = beforeApply
-  graphChanged()
-  say(t('已恢复套用前的轨道。'))
-})
-hintButton.addEventListener('click', () => {
-  if (!recommendation.best) return
-  const level = cases[activeLevel]
-  const result = evaluateLevel(ontology, graph, catalog, level.challenge, level.layout)
-  const hints = nextPieces(recommendation.best.track, graph.track, entries)
-  const atMinimum = result.passed && result.complexity.total === recommendation.minimum && result.match[0] >= recommendation.best.result.match[0]
-  nextPiece.textContent = atMinimum ? t('当前骨架已经达到最简。')
-    : hints[hintIndex++] ?? t('推荐积木已提示完，可以检查多余步骤和顺序。')
-  nextPiece.hidden = false
-})
-
-markdownButton.addEventListener('click', () => {
-  if (!shownScore) return
-  const text = exportMarkdown(ontology, graph, catalog, shownScore, challenge ? 'challenge' : 'live', cases[activeLevel].layout)
-  download(new Blob([text], { type: 'text/markdown;charset=utf-8' }), 'overkill-' + t(ontology.title), 'md')
-})
-
-function currentShare(): Promise<URL> {
-  const personal = ontology.id.startsWith('personal-') ? portableOntology(ontology, catalog) : undefined
-  return shareUrl(location.href, { v: 1, caseId: ontology.id, track: graph.track, personal })
+  result.scrollIntoView({ block: 'start' })
+  return score
 }
 
-shareButton.addEventListener('click', async () => {
-  try {
-    const url = await currentShare()
-    try {
-      await navigator.clipboard.writeText(url.href)
-      say(t('分享链接已复制。'))
-    } catch {
-      shareInput.value = shareOpen.href = url.href
-      shareDialog.showModal()
-      shareInput.select()
-    }
-  } catch (error) {
-    say(error instanceof Error ? t(error.message) : t('无法生成分享链接。'))
-  }
-})
-
-cardButton.addEventListener('click', async () => {
-  if (!shownScore) return
-  const snapshot = {
-    ontology, graph: structuredClone(graph), score: shownScore, mode: challenge ? 'challenge' : 'live',
-    award: challenge ? challengeAward(shownScore, recommendation.minimum) : undefined, layout: cases[activeLevel].layout,
-  } as const
-  try {
-    const [{ exportCard }, url] = await Promise.all([import('./export/card'), currentShare()])
-    const blob = await exportCard(snapshot.ontology, snapshot.graph, catalog, snapshot.score, snapshot.mode, url.href, snapshot.award, snapshot.layout)
-    download(blob, 'overkill-' + t(snapshot.ontology.title), 'png')
-  } catch (error) {
-    say(error instanceof Error ? error.message : t('分享卡生成失败，请重试。'))
-  }
-})
-
-function setMode(next: boolean) {
-  if (challenge === next) return
-  challenge = next
-  document.documentElement.dataset.mode = next ? 'challenge' : 'live'
-  document.querySelector('meta[name="theme-color"]')!.setAttribute('content', next ? '#24263e' : '#f5f0df')
-  graded = false
-  showMascot('idle')
-  challengeButton.setAttribute('aria-pressed', String(next))
-  liveButton.setAttribute('aria-pressed', String(!next))
-  renderScore()
+function resetHash() {
+  if (location.hash) window.history.replaceState(null, '', location.pathname + location.search)
 }
-
-liveButton.addEventListener('click', () => setMode(false))
-challengeButton.addEventListener('click', () => setMode(true))
-grade.addEventListener('click', () => {
-  graded = true
-  renderScore(true)
-  if (!shownScore) return
-  const award = challengeAward(shownScore, recommendation.minimum)
-  if (award.overkill) showMascot('overkill')
-  else showMascot(shownScore.passed ? 'clear' : 'sad')
-  const id = cases[activeLevel].ontology.id
-  if (!visitingShare && award.stars > levelStars(id)) {
-    bestStars.set(id, award.stars)
-    saveChoice('stars:' + id, String(award.stars))
-  }
-})
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && narrow.matches && shelf.dataset.open === 'true' && !document.querySelector('dialog[open]')) setShelf(false)
-  if (event.key === 'Escape' && selected) {
-    clearSelection()
-    say('')
-  }
-})
-
-new ResizeObserver(redraw).observe(tracks)
-translatePage()
-renderPalette()
-const lastLevel = cases.findIndex(level => level.ontology.id === restoreChoice('level'))
-activateLevel(Math.max(0, lastLevel), restored.notice)
 
 let shareRequest = 0
-async function openSharedSolution() {
+async function loadShare() {
   const request = ++shareRequest
   const hash = location.hash
-  if (!isShareHash(hash)) {
-    if (visitingShare) activateLevel(activeLevel)
+  if (!isV2Share(hash)) {
+    if (shared) switchPuzzle(puzzle)
+    if (hash.startsWith('#solve=')) say(t('这是旧版关卡的分享链接，请在新版选一道题开始。', 'This link is from the previous edition. Choose a puzzle from the list to start.'))
     return
   }
   try {
-    const shared = await readShare(hash, catalog)
-    if (request !== shareRequest || hash !== location.hash) return
-    let index = cases.findIndex(level => level.ontology.id === shared.caseId
-      || level.variants?.some(item => item.ontology.id === shared.caseId))
-    if (index < 0 && shared.personal) {
-      cases.push(personalLevel(shared.personal))
-      index = cases.length - 1
-    }
-    if (index < 0) throw new Error(t('分享链接中的关卡在当前版本不可用。'))
-    activateLevel(index, undefined, shared)
+    const payload = await readV2Share(hash)
+    if (request === shareRequest && hash === location.hash) switchPuzzle(payload.puzzle, payload.design)
   } catch (error) {
-    if (request === shareRequest && hash === location.hash) say(error instanceof Error ? error.message : t('无法打开分享链接。'))
+    if (request === shareRequest && hash === location.hash) say((error as Error).message)
   }
 }
-window.addEventListener('hashchange', openSharedSolution)
-void openSharedSolution()
 
+for (const [index, item] of architectureV2.puzzles.entries()) {
+  selector.append(new Option((index + 1) + '. ' + item.title, item.id))
+}
+selector.addEventListener('change', () => {
+  shareRequest++
+  resetHash()
+  switchPuzzle(architectureV2.puzzles.find(item => item.id === selector.value)!)
+})
+el('brand').prepend(pixel('chick'))
+el('mascot-art').append(pixel('chick', 'chick'), pixel('knife', 'cleaver'))
+el('jump-canvas').addEventListener('click', () => {
+  el('canvas').scrollIntoView({ block: 'start' })
+  if (!design().root.items.length) {
+    const first = puzzle.examples.starter ? el('starter') : viewport.querySelector<HTMLButtonElement>('.v2-drop')
+    first?.focus({ preventScroll: true })
+  }
+})
+const updateScrollHint = () => { el('scroll-flow').hidden = viewport.scrollWidth <= viewport.clientWidth }
+const flowObserver = new ResizeObserver(updateScrollHint)
+flowObserver.observe(viewport)
+flowObserver.observe(viewport.firstElementChild!)
+el('clear-trace').addEventListener('click', () => selectSample())
+undo.addEventListener('click', () => changeHistory('undo'))
+redo.addEventListener('click', () => changeHistory('redo'))
+el('grade').addEventListener('click', () => grade())
+el('starter').addEventListener('click', () => commit(puzzle.examples.starter, t('已载入待精简方案。', 'Loaded the design to trim.')))
+el('export-markdown').addEventListener('click', () => {
+  const verdict = score ?? scorer.score(design(), scoreReference())
+  download(new Blob([projectBrief(puzzle, design(), verdict)], { type: 'text/markdown;charset=utf-8' }), t('立项清单-', 'architecture-brief-') + puzzle.title, 'md')
+})
+el('share-link').addEventListener('click', async () => {
+  try {
+    const url = await shareV2(location.href, puzzle, design())
+    try {
+      await navigator.clipboard.writeText(url.href)
+      say(t('分享链接已复制。', 'Share link copied.'))
+    } catch {
+      const input = el<HTMLInputElement>('share-url')
+      input.value = el<HTMLAnchorElement>('share-open').href = url.href
+      el<HTMLDialogElement>('share-dialog').showModal()
+      input.select()
+    }
+  } catch (error) { say((error as Error).message) }
+})
+el('export-png').addEventListener('click', async () => {
+  const snapshot = { puzzle, design: design(), score: score ?? scorer.score(design(), scoreReference()) }
+  try {
+    const [{ shareCard }, url] = await Promise.all([
+      import('./export/v2Card'), shareV2(location.href, snapshot.puzzle, snapshot.design),
+    ])
+    download(await shareCard(snapshot.puzzle, snapshot.design, snapshot.score, url.href), 'overkill-' + snapshot.puzzle.title, 'png')
+  } catch (error) { say((error as Error).message) }
+})
+document.addEventListener('keydown', event => {
+  const focus = event.target as HTMLElement
+  const typing = focus.matches('input, textarea, select, [contenteditable="true"]')
+  const modal = document.querySelector('dialog[open]')
+  if (!typing && !modal && (event.ctrlKey || event.metaKey) && ['z', 'y'].includes(event.key.toLowerCase())) {
+    event.preventDefault()
+    changeHistory(event.shiftKey || event.key.toLowerCase() === 'y' ? 'redo' : 'undo')
+  } else if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey) {
+    if (modal && modal !== chooser) return
+    event.preventDefault()
+    if (chooser.open) picker.focusSearch()
+    else openPick(board.targetOf(focus) ?? { kind: 'next', track: [], after: design().root.items.at(-1)?.id }, focus, true)
+  } else if (event.key === 'Escape' && !modal) {
+    board.cancelDrag()
+    if (selectedSample) selectSample()
+  }
+})
+switchPuzzle(puzzle)
+window.addEventListener('hashchange', loadShare)
+void loadShare()

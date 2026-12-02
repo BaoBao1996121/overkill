@@ -1,5 +1,3 @@
-import type { ComponentCategory } from '../schema'
-
 const colors: Record<string, string> = {"k":"#29304a","w":"#fff9de","y":"#ffcf64","r":"#fa8679","o":"#e48a4f","g":"#7bd9ae","b":"#86c9ee","l":"#b59aee","n":"#8d5d49"}
 const art = {
   'chick': [
@@ -8,40 +6,13 @@ const art = {
   'knife': [
     '........kkkkkk..', '.......kbbbbbbk.', '......kbwwwwwbk.', '.....kbwwwwbk...', '....kbwwwbk.....', '...kbwwbk.......', '..kbbbk.........', '...kkk..........', '..knnk..........', '.knnk...........', 'kknk............', 'knk.............', '.k..............',
   ],
-  'step': [
-    '....kkkkkkkk....', '....kyyyyyyk....', '..kkkyyyyyykkk..', '..kyyyyyyyyyyk..', '..kywwwwyyyyyk..', '..kyyyyyyyyyyk..', '..kkkkkkkkkkkk..',
-  ],
   'orchestration': [
     '..kkkk....kkkk..', '..kbbk....kbbk..', '..kkkk....kkkk..', '....kkkkkkkk....', '.......kk.......', '.....kkkkkk.....', '.....kbbbbk.....', '.....kkkkkk.....',
-  ],
-  'agent-sdk': [
-    '.......kk.......', '....kkkkkkkk....', '...kllllllllk...', '..kkllkllkllkk..', '..kkllllllllkk..', '...kllkkkkllk...', '....kkkkkkkk....',
   ],
   'memory': [
     '...kkkkkkkkkk...', '...klwwwwwwlk...', '...klkkkkkklk...', '...klwwwwwwlk...', '...klkkkkkklk...', '...kllllllllk...', '...kkkkkkkkkk...',
   ],
-  'retrieval': [
-    '....kkkkkk......', '...kbbbbbbk.....', '..kbwwbbbbbk....', '..kbbbbbbbbk....', '...kbbbbbbkk....', '....kkkkkknnk...', '.........knnk...', '..........kk....',
-  ],
-  'tool-protocol': [
-    '....kk..kk......', '....kb..bk......', '...kkkkkkkk.....', '...kbbbbbbk.....', '...kbbbbbbk.....', '....kkkkkk......', '......kk........',
-  ],
-  'guardrail': [
-    '.....kkkkkk.....', '...kkggggggkk...', '..kgggwwgggggk..', '..kgggwwgggggk..', '..kgggwwgggggk..', '...kggggggggk...', '....kkggggkk....', '......kkkk......',
-  ],
-  'evaluation': [
-    '....kkkkkkkk....', '...kwwwwwwwwk...', '...kwwwwggwwk...', '...kwwwgggwwk...', '...kwggggwwwk...', '...kwwggwwwwk...', '...kwwwwwwwwk...', '....kkkkkkkk....',
-  ],
-  'observability': [
-    '......kkkk......', '....kkwwwwkk....', '..kkwwwbbwwwkk..', '.kwwwwbkbbwwwwk.', '..kkwwwbbwwwkk..', '....kkwwwwkk....', '......kkkk......',
-  ],
-  'star': [
-    '.......kk.......', '......kyyk......', '.....kyyyyk.....', '..kkkyyyyyykkk..', '..kyyyyyyyyyyk..', '...kyyyyyyyyk...', '....kyyyyyyk....', '....kyykkyyk....', '....kkk..kkk....',
-  ],
-  'map': [
-    '..kkkkkkkkkkk...', '..kggkgggkggk...', '..kggkwwgkggk...', '..kwwwgggwwwk...', '..kggkgrgkggk...', '..kggkgwgkggk...', '..kkkkkkkkkkk...',
-  ],
-} satisfies Record<ComponentCategory | 'chick' | 'knife' | 'star' | 'map', string[]>
+}
 
 export type PixelIcon = keyof typeof art
 const namespace = 'http://www.w3.org/2000/svg'

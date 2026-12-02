@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
-const catalogPath = new URL('../app/data/catalog.json', import.meta.url)
+const projectsPath = new URL('../app/data/projects.v2.json', import.meta.url)
 const candidatesPath = new URL('../app/data/radar-candidates.json', import.meta.url)
 const api = 'https://api.github.com'
 const queries = [
@@ -32,11 +32,27 @@ export function github(token, fetcher = fetch) {
   }
 }
 
-export async function verifyCatalog(catalog, request, today) {
+function trackedRelease(project, latest) {
+  if (!latest) return project.release
+  const { tag_name: version, published_at, html_url: url } = latest
+  if (!version || !published_at || !repoName(url?.split('/releases/tag/')[0])) {
+    throw new Error('GitHub returned invalid release metadata for ' + project.id)
+  }
+  const previous = project.release
+  // Preserve upstream release notes, registries, and package-specific versions.
+  if (previous && !previous.url.includes('/releases/tag/')) return previous
+  const releaseFamily = tag => tag?.match(/^(.*?)(?=v?\d+\.)/iu)?.[1]
+  const family = releaseFamily(previous?.version)
+  if (family !== undefined && family !== releaseFamily(version)) return previous
+  if (previous?.publishedAt && previous.publishedAt > published_at.slice(0, 10)) return previous
+  return { version, publishedAt: published_at.slice(0, 10), url }
+}
+
+export async function verifyProjects(projects, request, today) {
   const snapshots = new Map()
   const updates = []
-  for (const { id, evidence } of catalog) {
-    const name = repoName(evidence.repository)
+  for (const project of projects) {
+    const name = repoName(project.repository)
     if (!name) continue
     const key = name.toLowerCase()
     if (!snapshots.has(key)) {
@@ -46,29 +62,47 @@ export async function verifyCatalog(catalog, request, today) {
         snapshots.set(key, null)
         continue
       }
-      if (!Number.isSafeInteger(repository.stargazers_count) || repository.stargazers_count < 0) {
-        throw new Error('GitHub returned invalid star metadata for ' + name)
+      if (!Number.isSafeInteger(repository.stargazers_count) || repository.stargazers_count < 0
+        || typeof repository.archived !== 'boolean') {
+        throw new Error('GitHub returned invalid repository metadata for ' + name)
       }
       const latest = await request('/repos/' + repository.full_name + '/releases/latest', true)
       snapshots.set(key, {
         stars: repository.stargazers_count,
-        release: latest && { version: latest.tag_name, publishedAt: latest.published_at.slice(0, 10), url: latest.html_url },
+        archived: repository.archived,
+        license: repository.license,
+        latest,
       })
     }
     const snapshot = snapshots.get(key)
     if (!snapshot) continue
-    const previous = evidence.release
-    const next = snapshot.release
-    if (evidence.stars === snapshot.stars
-      && previous?.version === next?.version && previous?.publishedAt === next?.publishedAt && previous?.url === next?.url) continue
-    updates.push({ id, from: previous?.version ?? '—', to: next?.version ?? '—', stars: snapshot.stars, oldStars: evidence.stars })
-    Object.assign(evidence, snapshot, { checkedAt: today })
+    const { stars, archived } = snapshot
+    const next = { stars, archived, release: trackedRelease(project, snapshot.latest) }
+    const license = snapshot.license
+    if (license?.spdx_id && license.spdx_id !== 'NOASSERTION' && license.url?.startsWith(api + '/licenses/')
+      && (project.license === null || project.licenseUrl?.startsWith(api + '/licenses/'))) {
+      next.license = license.spdx_id
+      next.licenseUrl = license.url
+    }
+    const labels = {
+      stars: 'stars', archived: 'archived', release: 'release', license: 'license', licenseUrl: 'license source',
+    }
+    const changes = Object.entries(next).flatMap(([key, value]) => {
+      const prior = project[key]
+      if (JSON.stringify(prior) === JSON.stringify(value)) return []
+      const describe = entry => entry && typeof entry === 'object' ? (entry.version ?? '—') + ' (' + entry.url + ')' : entry ?? '—'
+      return [labels[key] + ' ' + describe(prior) + ' → ' + describe(value)]
+    })
+    if (!changes.length) continue
+    updates.push({ id: project.id, changes })
+    Object.assign(project, next)
+    project.evidence.checkedAt = today
   }
   return updates
 }
 
-export async function findCandidates(catalog, request) {
-  const known = new Set(catalog.map(item => repoName(item.evidence.repository)?.toLowerCase()))
+export async function findCandidates(projects, request) {
+  const known = new Set(projects.map(item => repoName(item.repository)?.toLowerCase()))
   const candidates = new Map()
   for (const keyword of queries) {
     const query = new URLSearchParams({ q: keyword + ' in:name,description stars:>=50 archived:false fork:false', sort: 'stars', per_page: '12' })
@@ -101,33 +135,33 @@ const format = value => JSON.stringify(value, null, 2) + '\n'
 export async function main(args, request = github(process.env.GH_TOKEN || process.env.GITHUB_TOKEN)) {
   const dryRun = args.includes('--dry-run')
   const discover = !args.includes('--releases-only')
-  const catalog = await readJson(catalogPath)
+  const data = await readJson(projectsPath)
+  if (data.v !== 2 || !Array.isArray(data.projects)) throw new Error('Expected version 2 project data.')
   const pendingPath = process.env.RADAR_PENDING_CANDIDATES
   const baseCandidates = await readJson(candidatesPath, [])
   const priorCandidates = pendingPath ? await readJson(pendingPath, baseCandidates) : baseCandidates
-  const updates = await verifyCatalog(catalog, request, new Date().toISOString().slice(0, 10))
-  const candidates = discover ? await findCandidates(catalog, request) : priorCandidates
+  const updates = await verifyProjects(data.projects, request, new Date().toISOString().slice(0, 10))
+  const candidates = discover ? await findCandidates(data.projects, request) : priorCandidates
   const changedCandidates = format(candidates) !== format(baseCandidates)
 
   const report = [
-    '## Catalog verification',
+    '## Project verification',
     '',
-    updates.length ? updates.map(({ id, from, to, stars, oldStars }) =>
-      '- **' + id + '** · release ' + from + ' → ' + to + ' · stars ' + (oldStars ?? '—') + ' → ' + stars).join('\n')
-      : 'No release or star changes.',
+    updates.length ? updates.map(({ id, changes }) => '- **' + id + '** · ' + changes.join(' · ')).join('\n')
+      : 'No project metadata changes.',
     '',
     '## Candidates for human review',
     '',
     candidates.length ? candidates.map(item => '- ' + item.repository + ' · ' + item.keywords.join(', ')).join('\n')
       : 'No candidates in the latest available search.',
     '',
-    'Review the catalog updates and candidate fit before merging.',
+    'Review the project updates and candidate fit before merging.',
     '',
   ].join('\n')
 
   // Finish fetching before touching any tracked data.
   if (!dryRun) {
-    if (updates.length) await writeFile(catalogPath, format(catalog))
+    if (updates.length) await writeFile(projectsPath, format(data))
     if (changedCandidates) await writeFile(candidatesPath, format(candidates))
     if (process.env.RADAR_REPORT) await writeFile(process.env.RADAR_REPORT, report)
   }

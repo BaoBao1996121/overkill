@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
-declare module 'virtual:level-recommendations' {
-  const recommendations: Record<string, { zh: import('./core/recommend').Recommendation; en: string[] }>
-  export default recommendations
+declare module 'virtual:puzzle-solutions-v2' {
+  const solutions: Record<string, import('./core/v2Score').Reference & { best: import('./schema/v2').Design[] }>
+  export default solutions
 }
 

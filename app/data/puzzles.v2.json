@@ -1,0 +1,3885 @@
+{
+  "v": 2,
+  "puzzles": [
+    {
+      "id": "learn-ocr",
+      "title": "教学：照片和 PDF 怎么读？",
+      "industry": "家电售后",
+      "kind": "tutorial",
+      "facts": [
+        "收件台接收保修单照片和可复制文字的 PDF。照片用 OCR 识字，带文字的 PDF 可以直接读取。",
+        "上传时会标明是图片还是 PDF。两种输入都要生成同样的 JSON 回执。"
+      ],
+      "example": {
+        "input": "一张保修单照片，写着「单号 00071，型号 A-09，客户代号 C19」。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 1100,
+        "budgetMilli": 1400,
+        "knowledgeUpdates": "无外部资料"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 20,
+          "facts": {
+            "file": "PDF"
+          },
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {
+            "file": "PDF"
+          },
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "上传纸质保修单的照片",
+          "share": 20,
+          "facts": {
+            "file": "图片"
+          },
+          "requires": [
+            "text",
+            "format",
+            "ocr"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Photo of a paper warranty form"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {
+            "file": "PDF"
+          },
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {
+            "file": "PDF"
+          },
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "编号以零开头",
+          "share": 10,
+          "facts": {
+            "file": "PDF"
+          },
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Ticket number starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {
+        "file": [
+          "图片",
+          "PDF"
+        ]
+      },
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "layout-parse"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              }
+            ]
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "native-text"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          }
+        }
+      },
+      "en": {
+        "title": "Tutorial: Read photos and PDFs",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The warranty desk accepts photos and PDFs with selectable text. Read photo text with OCR and extract selectable PDF text directly.",
+          "The upload says whether the file is an image or a PDF. Both inputs need a JSON receipt with the same fields."
+        ],
+        "example": {
+          "input": "A photo of a warranty form says “ticket 00071, model A-09, customer C19.”",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+        },
+        "knowledgeUpdates": "No external sources",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "learn-json",
+      "title": "教学：把文字变成 JSON",
+      "industry": "家电售后",
+      "kind": "tutorial",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "附件都是可复制文字的 PDF。先取出文字，再按固定字段生成回执。"
+      ],
+      "example": {
+        "input": "附件写着「保修单 00071，型号 A-09，客户代号 C19」。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "无外部资料"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "双栏附件，文字可复制",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Two-column attachment with selectable text"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Ticket number starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {},
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "native-text"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              }
+            ]
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "native-text"
+              }
+            ]
+          }
+        }
+      },
+      "en": {
+        "title": "Tutorial: Turn text into JSON",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "Every attachment is a PDF with selectable text. Extract the text first, then generate the receipt fields."
+        ],
+        "example": {
+          "input": "The attachment says “warranty ticket 00071, model A-09, customer C19.”",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+        },
+        "knowledgeUpdates": "No external sources",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "intake-scan",
+      "title": "接收纸质单据的扫描件",
+      "industry": "家电售后",
+      "kind": "progression",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。"
+      ],
+      "example": {
+        "input": "一页扫描版 PDF，图中写着「保修单 00071，型号 A-09，客户代号 C19」。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "无外部资料"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "文字在扫描图中",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "ocr"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Text is in a scanned image"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "扫描件编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "ocr"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Scanned ticket number starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {},
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "layout-parse"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              }
+            ]
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "native-text"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          }
+        }
+      },
+      "previous": "learn-json",
+      "change": "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。",
+      "en": {
+        "title": "Accept scanned forms",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival."
+        ],
+        "change": "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival.",
+        "example": {
+          "input": "A one-page scanned PDF says “warranty ticket 00071, model A-09, customer C19.”",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+        },
+        "knowledgeUpdates": "No external sources",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "intake-policy",
+      "title": "引用当天的保修条款",
+      "industry": "家电售后",
+      "kind": "progression",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。",
+        "用附件上的关键词和型号查当天条款，回执要带原句和编号。"
+      ],
+      "example": {
+        "input": "客户 C19 上传保修单 00071，型号 A-09。当天条款已经发布。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"clause\":\"第七条：凭保修单受理。\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "工作日 09:00 发布当天版本"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "文字在扫描图中",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "ocr",
+            "keyword",
+            "quote"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "labelEn": "Text is in a scanned image"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "扫描件编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "ocr"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "labelEn": "Scanned ticket number starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {},
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "bm25",
+          "services": [],
+          "feeMilli": 90,
+          "latency": "s3",
+          "capacityRps": 80
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "ocr",
+                "projectId": "tesseract"
+              },
+              {
+                "id": "policy",
+                "approachId": "bm25"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              }
+            ]
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "ocr",
+                "projectId": "tesseract"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          }
+        }
+      },
+      "previous": "intake-scan",
+      "change": "用附件上的关键词和型号查当天条款，回执要带原句和编号。",
+      "en": {
+        "title": "Quote today’s warranty policy",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival.",
+          "Use keywords and the model number from the attachment to find today’s policy, and include the original text and clause number."
+        ],
+        "change": "Use keywords and the model number from the attachment to find today’s policy, and include the original text and clause number.",
+        "example": {
+          "input": "Customer C19 uploads warranty ticket 00071 for model A-09. Today’s policy is available.",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"clause\":\"Clause 7: Provide a warranty form.\"}"
+        },
+        "knowledgeUpdates": "New version at 09:00 on weekdays",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "intake-memory",
+      "title": "下次还用这个称呼",
+      "industry": "家电售后",
+      "kind": "progression",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。",
+        "用附件上的关键词和型号查当天条款，回执要带原句和编号。",
+        "生成回执前，按账号取上次确认的称呼，找不到就用附件上的称呼。回执确认后保存新称呼 30 天。"
+      ],
+      "example": {
+        "input": "账号 C19 上次确认的称呼是「会员 C19」。这次上传了保修单 00071，型号 A-09。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"会员 C19\",\"clause\":\"第七条：凭保修单受理。\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "工作日 09:00 发布当天版本"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "文字在扫描图中",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "ocr",
+            "keyword",
+            "quote",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Text is in a scanned image"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "扫描件编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "ocr",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Scanned ticket number starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {},
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "bm25",
+          "services": [],
+          "feeMilli": 90,
+          "latency": "s3",
+          "capacityRps": 80
+        },
+        {
+          "approachId": "field-memory",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "session-memory",
+          "services": [],
+          "feeMilli": 0,
+          "latency": "under10",
+          "capacityRps": 160
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "layout-parse"
+              },
+              {
+                "id": "policy",
+                "approachId": "bm25"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              }
+            ]
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "ocr",
+                "projectId": "tesseract"
+              },
+              {
+                "id": "policy",
+                "approachId": "bm25"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          }
+        }
+      },
+      "previous": "intake-policy",
+      "change": "生成回执前，按账号取上次确认的称呼，找不到就用附件上的称呼。回执确认后保存新称呼 30 天。",
+      "en": {
+        "title": "Remember the customer’s salutation",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival.",
+          "Use keywords and the model number from the attachment to find today’s policy, and include the original text and clause number.",
+          "Before generating the receipt, look up the last confirmed salutation by account. Use the attachment’s salutation if none is saved. After confirmation, store the new salutation for 30 days."
+        ],
+        "change": "Before generating the receipt, look up the last confirmed salutation by account. Use the attachment’s salutation if none is saved. After confirmation, store the new salutation for 30 days.",
+        "example": {
+          "input": "Account C19 previously confirmed “Member C19” as its salutation. The latest attachment is warranty ticket 00071 for model A-09.",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"Member C19\",\"clause\":\"Clause 7: Provide a warranty form.\"}"
+        },
+        "knowledgeUpdates": "New version at 09:00 on weekdays",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "intake-resume",
+      "title": "机器重启后接着办",
+      "industry": "家电售后",
+      "kind": "progression",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。",
+        "用附件上的关键词和型号查当天条款，回执要带原句和编号。",
+        "生成回执前，按账号取上次确认的称呼，找不到就用附件上的称呼。回执确认后保存新称呼 30 天。",
+        "受理后可能要等 30 分钟才能拿到外部资料。机器重启后要接着等或继续办理。P95 只计到发出受理回执。"
+      ],
+      "example": {
+        "input": "客户 C19 申请保修，单号 00071，型号 A-09。等待凭证时机器重启。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"clause\":\"第七条：凭保修单受理。\",\"receipt\":\"已受理，待凭证\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "工作日 09:00 发布当天版本"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist",
+            "durable"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "文字在扫描图中",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "ocr",
+            "keyword",
+            "quote",
+            "durable",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Text is in a scanned image"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist",
+            "durable"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "扫描件编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "ocr",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Scanned ticket number starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {},
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "bm25",
+          "services": [],
+          "feeMilli": 90,
+          "latency": "s3",
+          "capacityRps": 80
+        },
+        {
+          "approachId": "field-memory",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "session-memory",
+          "services": [],
+          "feeMilli": 0,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "dbos",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "temporal",
+          "services": [
+            "temporal",
+            "cassandra"
+          ],
+          "feeMilli": 12,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "checkpoint",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "layout-parse"
+              },
+              {
+                "id": "policy",
+                "approachId": "bm25"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "temporal"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "ocr",
+                "projectId": "tesseract"
+              },
+              {
+                "id": "policy",
+                "approachId": "bm25"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        }
+      },
+      "previous": "intake-memory",
+      "change": "受理后可能要等 30 分钟才能拿到外部资料。机器重启后要接着等或继续办理。P95 只计到发出受理回执。",
+      "en": {
+        "title": "Resume after a restart",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival.",
+          "Use keywords and the model number from the attachment to find today’s policy, and include the original text and clause number.",
+          "Before generating the receipt, look up the last confirmed salutation by account. Use the attachment’s salutation if none is saved. After confirmation, store the new salutation for 30 days.",
+          "A request can wait 30 minutes for outside documents. After a machine restarts, waiting or processing must resume. P95 is measured through the acknowledgment."
+        ],
+        "change": "A request can wait 30 minutes for outside documents. After a machine restarts, waiting or processing must resume. P95 is measured through the acknowledgment.",
+        "example": {
+          "input": "Customer C19 requests warranty service for ticket 00071 and model A-09. The machine restarts while waiting for supporting documents.",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"clause\":\"Clause 7: Provide a warranty form.\",\"receipt\":\"Accepted, awaiting documents\"}"
+        },
+        "knowledgeUpdates": "New version at 09:00 on weekdays",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "intake-choice",
+      "title": "客户可以查进度",
+      "industry": "家电售后",
+      "kind": "progression",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。",
+        "选「条款」时，用附件里的词和型号查当天制度，回执带编号和原句。选「进度」或没选时，只按编号查内部工单，回执只带状态。",
+        "生成回执前，按账号取上次确认的称呼，找不到就用附件上的称呼。回执确认后保存新称呼 30 天。",
+        "受理后可能要等 30 分钟才能拿到外部资料。机器重启后要接着等或继续办理。P95 只计到发出受理回执。"
+      ],
+      "example": {
+        "input": "客户 C19 选择「进度」，附件的保修单号是 00071，型号 A-09。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"status\":\"待签收\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "工作日 09:00 发布当天版本"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist",
+            "durable"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "文字在扫描图中",
+          "share": 10,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "ocr",
+            "keyword",
+            "quote",
+            "durable",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Text is in a scanned image"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {
+            "request": "进度"
+          },
+          "requires": [
+            "text",
+            "format",
+            "persist",
+            "durable",
+            "keyed"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyed"
+            ],
+            [
+              "keyed",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyword",
+            "source-file"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "未选类型，扫描件编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "durable",
+            "keyed",
+            "ocr",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyed"
+            ],
+            [
+              "keyed",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyword",
+            "source-file"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "No request type, scanned ticket starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {
+        "request": [
+          "条款"
+        ]
+      },
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "bm25",
+          "services": [],
+          "feeMilli": 90,
+          "latency": "s3",
+          "capacityRps": 80
+        },
+        {
+          "approachId": "field-memory",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "session-memory",
+          "services": [],
+          "feeMilli": 0,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "dbos",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "temporal",
+          "services": [
+            "temporal",
+            "cassandra"
+          ],
+          "feeMilli": 12,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "checkpoint",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "exact-query",
+          "services": [],
+          "feeMilli": 40,
+          "latency": "ms800",
+          "capacityRps": 55
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "layout-parse"
+              },
+              {
+                "kind": "route",
+                "id": "by-request",
+                "field": "request",
+                "cases": [
+                  {
+                    "values": [
+                      "条款"
+                    ],
+                    "track": {
+                      "kind": "seq",
+                      "items": [
+                        {
+                          "id": "policy",
+                          "approachId": "bm25"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fallback": {
+                  "kind": "seq",
+                  "items": [
+                    {
+                      "id": "progress",
+                      "approachId": "exact-query"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "temporal"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "ocr",
+                "projectId": "tesseract"
+              },
+              {
+                "kind": "route",
+                "id": "by-request",
+                "field": "request",
+                "cases": [
+                  {
+                    "values": [
+                      "条款"
+                    ],
+                    "track": {
+                      "kind": "seq",
+                      "items": [
+                        {
+                          "id": "policy",
+                          "approachId": "bm25"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fallback": {
+                  "kind": "seq",
+                  "items": []
+                }
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "dbos"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        }
+      },
+      "previous": "intake-resume",
+      "change": "选「条款」时，用附件里的词和型号查当天制度，回执带编号和原句。选「进度」或没选时，只按编号查内部工单，回执只带状态。",
+      "en": {
+        "title": "Let customers check status",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival.",
+          "For Policy, use the attachment terms and model number to find today’s clause, and return its number and wording. For Status or an omitted choice, look up the internal ticket by number and return only the status.",
+          "Before generating the receipt, look up the last confirmed salutation by account. Use the attachment’s salutation if none is saved. After confirmation, store the new salutation for 30 days.",
+          "A request can wait 30 minutes for outside documents. After a machine restarts, waiting or processing must resume. P95 is measured through the acknowledgment."
+        ],
+        "change": "For Policy, use the attachment terms and model number to find today’s clause, and return its number and wording. For Status or an omitted choice, look up the internal ticket by number and return only the status.",
+        "example": {
+          "input": "Customer C19 chooses Status. The attachment lists warranty ticket 00071 and model A-09.",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"status\":\"Awaiting delivery\"}"
+        },
+        "knowledgeUpdates": "New version at 09:00 on weekdays",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "intake-parallel",
+      "title": "附上适用的例外条件",
+      "industry": "家电售后",
+      "kind": "progression",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。",
+        "选「条款」时，用附件里的词和型号查当天制度，回执带编号和原句。选「进度」或没选时，只按编号查内部工单，回执只带状态。",
+        "生成回执前，按账号取上次确认的称呼，找不到就用附件上的称呼。回执确认后保存新称呼 30 天。",
+        "受理后可能要等 30 分钟才能拿到外部资料。机器重启后要接着等或继续办理。P95 只计到发出受理回执。",
+        "查条款还要附上当天的例外清单全文。条款和清单各自可读，可以同时查。"
+      ],
+      "example": {
+        "input": "客户 C19 选择「条款」，保修单号 00071，型号 A-09。当天条款和例外清单都已发布。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"clause\":\"第七条：凭保修单受理。\",\"exceptions\":\"无保修单时，可凭发票编号受理。\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "工作日 09:00 发布当天版本"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist",
+            "durable",
+            "source-file"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "source-file",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "文字在扫描图中",
+          "share": 10,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "ocr",
+            "keyword",
+            "quote",
+            "durable",
+            "source-file",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Text is in a scanned image"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "source-file",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {
+            "request": "进度"
+          },
+          "requires": [
+            "text",
+            "format",
+            "persist",
+            "durable",
+            "keyed"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyed"
+            ],
+            [
+              "keyed",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyword",
+            "source-file"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "未选类型，扫描件编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "durable",
+            "keyed",
+            "ocr",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyed"
+            ],
+            [
+              "keyed",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyword",
+            "source-file"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "No request type, scanned ticket starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {
+        "request": [
+          "条款"
+        ]
+      },
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "bm25",
+          "services": [],
+          "feeMilli": 90,
+          "latency": "s3",
+          "capacityRps": 80
+        },
+        {
+          "approachId": "field-memory",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "session-memory",
+          "services": [],
+          "feeMilli": 0,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "dbos",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "temporal",
+          "services": [
+            "temporal",
+            "cassandra"
+          ],
+          "feeMilli": 12,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "checkpoint",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "exact-query",
+          "services": [],
+          "feeMilli": 40,
+          "latency": "ms800",
+          "capacityRps": 55
+        },
+        {
+          "approachId": "source-read",
+          "services": [],
+          "feeMilli": 45,
+          "latency": "s3",
+          "capacityRps": 90
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "layout-parse"
+              },
+              {
+                "kind": "route",
+                "id": "by-request",
+                "field": "request",
+                "cases": [
+                  {
+                    "values": [
+                      "条款"
+                    ],
+                    "track": {
+                      "kind": "seq",
+                      "items": [
+                        {
+                          "kind": "all",
+                          "id": "fetch",
+                          "join": "all",
+                          "lanes": [
+                            {
+                              "kind": "seq",
+                              "items": [
+                                {
+                                  "id": "policy",
+                                  "approachId": "bm25"
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "seq",
+                              "items": [
+                                {
+                                  "id": "document",
+                                  "approachId": "source-read"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fallback": {
+                  "kind": "seq",
+                  "items": [
+                    {
+                      "id": "progress",
+                      "approachId": "exact-query"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "temporal"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "ocr",
+                "projectId": "tesseract"
+              },
+              {
+                "kind": "route",
+                "id": "by-request",
+                "field": "request",
+                "cases": [
+                  {
+                    "values": [
+                      "条款"
+                    ],
+                    "track": {
+                      "kind": "seq",
+                      "items": [
+                        {
+                          "id": "policy",
+                          "approachId": "bm25"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fallback": {
+                  "kind": "seq",
+                  "items": [
+                    {
+                      "id": "progress",
+                      "approachId": "exact-query"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "dbos"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        }
+      },
+      "previous": "intake-choice",
+      "change": "查条款还要附上当天的例外清单全文。条款和清单各自可读，可以同时查。",
+      "en": {
+        "title": "Include the policy exceptions",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival.",
+          "For Policy, use the attachment terms and model number to find today’s clause, and return its number and wording. For Status or an omitted choice, look up the internal ticket by number and return only the status.",
+          "Before generating the receipt, look up the last confirmed salutation by account. Use the attachment’s salutation if none is saved. After confirmation, store the new salutation for 30 days.",
+          "A request can wait 30 minutes for outside documents. After a machine restarts, waiting or processing must resume. P95 is measured through the acknowledgment.",
+          "The policy receipt must also include today’s exception list in full. The clause and the list can be read independently at the same time."
+        ],
+        "change": "The policy receipt must also include today’s exception list in full. The clause and the list can be read independently at the same time.",
+        "example": {
+          "input": "Customer C19 chooses Policy for warranty ticket 00071 and model A-09. Today’s policy and exception list are both available.",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"clause\":\"Clause 7: Provide a warranty form.\",\"exceptions\":\"If there is no warranty form, an invoice number is accepted.\"}"
+        },
+        "knowledgeUpdates": "New version at 09:00 on weekdays",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "intake-tools",
+      "title": "到承运商查实时进度",
+      "industry": "家电售后",
+      "kind": "progression",
+      "facts": [
+        "家电保修台收一页申请附件，回执按固定的 JSON 字段填写。",
+        "名称、型号和编号照原文填写，保留空格、连字符和开头的零。",
+        "同一批请求共用部署容量。",
+        "20% 的附件是纸质单据拍照后转成的 PDF。收件时两种附件都只标为 PDF。",
+        "选「条款」时，只查当天制度，回执带条款编号和原句。选「进度」或没选时，只查状态。",
+        "生成回执前，按账号取上次确认的称呼，找不到就用附件上的称呼。回执确认后保存新称呼 30 天。",
+        "受理后可能要等 30 分钟才能拿到外部资料。机器重启后要接着等或继续办理。P95 只计到发出受理回执。",
+        "查条款还要附上当天的例外清单全文。条款和清单各自可读，可以同时查。",
+        "查进度改为把编号交给承运商的只读接口，实时取状态。内部缓存里的旧状态已经不可用。"
+      ],
+      "example": {
+        "input": "客户 C19 选择「进度」，保修单号 00071，型号 A-09。承运商刚更新了状态。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"status\":\"承运商已签收\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "工作日 09:00 发布当天版本"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 30,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "persist",
+            "durable",
+            "source-file"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "source-file",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "文字在扫描图中",
+          "share": 10,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "ocr",
+            "keyword",
+            "quote",
+            "durable",
+            "source-file",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Text is in a scanned image"
+        },
+        {
+          "id": "legacy",
+          "label": "旧版单据的型号含连字符",
+          "share": 15,
+          "facts": {
+            "request": "条款"
+          },
+          "requires": [
+            "text",
+            "format",
+            "keyword",
+            "quote",
+            "durable",
+            "source-file",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyword"
+            ],
+            [
+              "keyword",
+              "format"
+            ],
+            [
+              "text",
+              "source-file"
+            ],
+            [
+              "source-file",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyed"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Older form with a hyphenated model number"
+        },
+        {
+          "id": "return",
+          "label": "客户重新打开请求",
+          "share": 20,
+          "facts": {
+            "request": "进度"
+          },
+          "requires": [
+            "text",
+            "format",
+            "persist",
+            "durable",
+            "keyed",
+            "call"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyed"
+            ],
+            [
+              "keyed",
+              "format"
+            ],
+            [
+              "text",
+              "call"
+            ],
+            [
+              "call",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyword",
+            "source-file"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "Customer reopens the request"
+        },
+        {
+          "id": "status",
+          "label": "未选类型，扫描件编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format",
+            "durable",
+            "keyed",
+            "call",
+            "ocr",
+            "persist"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ],
+            [
+              "text",
+              "keyed"
+            ],
+            [
+              "keyed",
+              "format"
+            ],
+            [
+              "text",
+              "call"
+            ],
+            [
+              "call",
+              "format"
+            ]
+          ],
+          "forbids": [
+            "keyword",
+            "source-file"
+          ],
+          "memory": {
+            "readBefore": "format",
+            "writeAfter": "format"
+          },
+          "labelEn": "No request type, scanned ticket starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {
+        "request": [
+          "条款"
+        ]
+      },
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "bm25",
+          "services": [],
+          "feeMilli": 90,
+          "latency": "s3",
+          "capacityRps": 80
+        },
+        {
+          "approachId": "field-memory",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "session-memory",
+          "services": [],
+          "feeMilli": 0,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "dbos",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "temporal",
+          "services": [
+            "temporal",
+            "cassandra"
+          ],
+          "feeMilli": 12,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "checkpoint",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "exact-query",
+          "services": [],
+          "feeMilli": 40,
+          "latency": "ms800",
+          "capacityRps": 55
+        },
+        {
+          "approachId": "source-read",
+          "services": [],
+          "feeMilli": 45,
+          "latency": "s3",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "program-call",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 55
+        },
+        {
+          "approachId": "function-call",
+          "services": [],
+          "feeMilli": 950,
+          "latency": "ms800",
+          "capacityRps": 55
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "layout-parse"
+              },
+              {
+                "kind": "route",
+                "id": "by-request",
+                "field": "request",
+                "cases": [
+                  {
+                    "values": [
+                      "条款"
+                    ],
+                    "track": {
+                      "kind": "seq",
+                      "items": [
+                        {
+                          "kind": "all",
+                          "id": "fetch",
+                          "join": "all",
+                          "lanes": [
+                            {
+                              "kind": "seq",
+                              "items": [
+                                {
+                                  "id": "policy",
+                                  "approachId": "bm25"
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "seq",
+                              "items": [
+                                {
+                                  "id": "document",
+                                  "approachId": "source-read"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fallback": {
+                  "kind": "seq",
+                  "items": [
+                    {
+                      "id": "progress",
+                      "approachId": "function-call"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "temporal"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "ocr",
+                "projectId": "tesseract"
+              },
+              {
+                "kind": "route",
+                "id": "by-request",
+                "field": "request",
+                "cases": [
+                  {
+                    "values": [
+                      "条款"
+                    ],
+                    "track": {
+                      "kind": "seq",
+                      "items": [
+                        {
+                          "kind": "all",
+                          "id": "fetch",
+                          "join": "all",
+                          "lanes": [
+                            {
+                              "kind": "seq",
+                              "items": [
+                                {
+                                  "id": "policy",
+                                  "approachId": "bm25"
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "seq",
+                              "items": [
+                                {
+                                  "id": "document",
+                                  "approachId": "source-read"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fallback": {
+                  "kind": "seq",
+                  "items": []
+                }
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "dbos"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        }
+      },
+      "previous": "intake-parallel",
+      "change": "查进度改为把编号交给承运商的只读接口，实时取状态。内部缓存里的旧状态已经不可用。",
+      "en": {
+        "title": "Get live status from the carrier",
+        "industry": "Appliance warranty",
+        "facts": [
+          "The appliance warranty desk receives a one-page attachment and returns a receipt with fixed JSON fields.",
+          "Copy names, model numbers, and ticket numbers exactly, including spaces, hyphens, and leading zeros.",
+          "Requests share the deployment’s available capacity.",
+          "20% of attachments are PDFs made from photos of paper forms. Both types are labeled PDF on arrival.",
+          "For Policy, query only today’s policy and return the clause number and wording. For Status or an omitted choice, query only the status.",
+          "Before generating the receipt, look up the last confirmed salutation by account. Use the attachment’s salutation if none is saved. After confirmation, store the new salutation for 30 days.",
+          "A request can wait 30 minutes for outside documents. After a machine restarts, waiting or processing must resume. P95 is measured through the acknowledgment.",
+          "The policy receipt must also include today’s exception list in full. The clause and the list can be read independently at the same time.",
+          "To check status, submit the number to the carrier’s read-only API for a live result. The internal cache is no longer usable."
+        ],
+        "change": "To check status, submit the number to the carrier’s read-only API for a live result. The internal cache is no longer usable.",
+        "example": {
+          "input": "Customer C19 chooses Status for warranty ticket 00071 and model A-09. The carrier has just updated the status.",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\",\"status\":\"Received by carrier\"}"
+        },
+        "knowledgeUpdates": "New version at 09:00 on weekdays",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    },
+    {
+      "id": "cut-back",
+      "title": "删掉重复环节",
+      "industry": "展会服务",
+      "kind": "subtraction",
+      "facts": [
+        "展会咨询台只收一页可复制文字的登记单，回执填写来访代号、单号和型号。",
+        "确认回执后就结单，无需查询其他资料或记住访客。机器重启时，工作人员可以重新提交。",
+        "现有方案读了两遍附件、整理了两次字段，还加了评审、访客记录和断点。试着删掉用不上的步骤。"
+      ],
+      "example": {
+        "input": "一页可复制文字的登记单，写着来访代号 C19、单号 00071、型号 A-09。",
+        "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+      },
+      "limits": {
+        "steps": 5,
+        "lanes": 3,
+        "depth": 2
+      },
+      "redlines": {
+        "peakRps": 45,
+        "p95Ms": 4200,
+        "budgetMilli": 2250,
+        "knowledgeUpdates": "无外部资料"
+      },
+      "samples": [
+        {
+          "id": "clean",
+          "label": "字段齐全的申请",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Complete application"
+        },
+        {
+          "id": "alias",
+          "label": "称呼里有生僻字",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Salutation with uncommon characters"
+        },
+        {
+          "id": "scan",
+          "label": "双栏附件，文字可复制",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Two-column attachment with selectable text"
+        },
+        {
+          "id": "legacy",
+          "label": "型号含连字符",
+          "share": 15,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Model number includes a hyphen"
+        },
+        {
+          "id": "return",
+          "label": "访客结束登记",
+          "share": 20,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Visitor completes registration"
+        },
+        {
+          "id": "status",
+          "label": "编号以零开头",
+          "share": 10,
+          "facts": {},
+          "requires": [
+            "text",
+            "format"
+          ],
+          "before": [
+            [
+              "text",
+              "format"
+            ]
+          ],
+          "labelEn": "Ticket number starts with zeros"
+        }
+      ],
+      "priorities": [
+        "infrastructure",
+        "fee",
+        "latency",
+        "blocks"
+      ],
+      "routeFields": {},
+      "assumptions": "模拟部署按峰值分配流量。延迟用分档代表值，费用以一次标准模型调用为 1 倍。",
+      "candidates": [
+        {
+          "approachId": "native-text",
+          "services": [],
+          "feeMilli": 5,
+          "latency": "under10",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "structured",
+          "services": [],
+          "feeMilli": 120,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "review",
+          "services": [],
+          "feeMilli": 720,
+          "latency": "ms100",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "tesseract",
+          "services": [],
+          "feeMilli": 70,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "ocr",
+          "projectId": "paddleocr",
+          "services": [],
+          "feeMilli": 80,
+          "latency": "ms800",
+          "capacityRps": 95
+        },
+        {
+          "approachId": "layout-parse",
+          "services": [],
+          "feeMilli": 280,
+          "latency": "ms800",
+          "capacityRps": 90
+        },
+        {
+          "approachId": "field-memory",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "session-memory",
+          "services": [],
+          "feeMilli": 0,
+          "latency": "under10",
+          "capacityRps": 160
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "dbos",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "workflow",
+          "projectId": "temporal",
+          "services": [
+            "temporal",
+            "cassandra"
+          ],
+          "feeMilli": 12,
+          "latency": "under10",
+          "capacityRps": 100
+        },
+        {
+          "approachId": "checkpoint",
+          "services": [
+            "postgres"
+          ],
+          "feeMilli": 2,
+          "latency": "under10",
+          "capacityRps": 100
+        }
+      ],
+      "examples": {
+        "overdesign": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "native-text"
+              },
+              {
+                "id": "copied",
+                "approachId": "ocr",
+                "projectId": "paddleocr"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              },
+              {
+                "id": "checked",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "temporal"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        },
+        "starter": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "parse",
+                "approachId": "native-text"
+              },
+              {
+                "id": "copied",
+                "approachId": "ocr",
+                "projectId": "paddleocr"
+              },
+              {
+                "id": "format",
+                "approachId": "structured"
+              },
+              {
+                "id": "verify",
+                "approachId": "review"
+              },
+              {
+                "id": "checked",
+                "approachId": "structured"
+              }
+            ]
+          },
+          "runtime": {
+            "approachId": "workflow",
+            "projectId": "temporal"
+          },
+          "memory": {
+            "approachId": "field-memory",
+            "readAt": "format",
+            "writeAt": "format"
+          }
+        },
+        "missing": {
+          "v": 2,
+          "root": {
+            "kind": "seq",
+            "items": [
+              {
+                "id": "format",
+                "approachId": "structured"
+              }
+            ]
+          }
+        }
+      },
+      "en": {
+        "title": "Trim the redundant steps",
+        "industry": "Event services",
+        "facts": [
+          "An event help desk receives a one-page form with selectable text. The receipt contains the visitor code, ticket number, and model number.",
+          "The request closes after receipt confirmation. There are no other sources to query or visitors to remember. If a machine restarts, staff can resubmit the form.",
+          "The current build reads the attachment twice and formats fields twice. It also adds review, visitor storage, and checkpoints. Trim the parts the desk can do without."
+        ],
+        "example": {
+          "input": "A one-page form with selectable text lists visitor C19, ticket 00071, and model A-09.",
+          "output": "{\"ticket\":\"00071\",\"model\":\"A-09\",\"name\":\"C19\"}"
+        },
+        "knowledgeUpdates": "No external sources",
+        "assumptions": "The simulation allocates traffic at peak load. Latency uses band values. One standard model call costs 1×."
+      }
+    }
+  ]
+}

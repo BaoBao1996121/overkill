@@ -1,4 +1,4 @@
-name: Component radar
+name: Project radar
 
 on:
   schedule:
@@ -46,7 +46,9 @@ jobs:
         if: steps.cadence.outputs.due == 'true'
         with:
           node-version: 22
-      - name: Refresh catalog and candidate list
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Refresh project data and verify all puzzles before opening a PR
         if: steps.cadence.outputs.due == 'true'
         env:
           RADAR_ARGS: ${{ steps.cadence.outputs.args }}
@@ -67,20 +69,23 @@ jobs:
             fi
           fi
           node scripts/radar.mjs ${RADAR_ARGS:+"$RADAR_ARGS"}
-          git add -- app/data/catalog.json
+          git add -- app/data/projects.v2.json
           if [[ -f app/data/radar-candidates.json ]]; then
             git add -- app/data/radar-candidates.json
           fi
           if git diff --cached --quiet; then
             if [[ -n "$pr" ]]; then
-              gh pr close "$pr" --comment 'The catalog and candidate list now match the default branch.'
+              gh pr close "$pr" --comment 'The project data and candidate list now match the default branch.'
             fi
             exit 0
           fi
-          git -c user.name='github-actions[bot]' -c user.email="$bot_email" commit -m 'chore: refresh component radar'
+          npm ci --prefix app
+          npm test --prefix app
+          npm run build --prefix app
+          git -c user.name='github-actions[bot]' -c user.email="$bot_email" commit -m 'chore: refresh project radar'
           git push --force-with-lease origin "HEAD:refs/heads/$RADAR_BRANCH"
           if [[ -n "$pr" ]]; then
             gh pr edit "$pr" --body-file "$RADAR_REPORT"
           else
-            gh pr create --base "$BASE_BRANCH" --head "$RADAR_BRANCH" --title 'chore: refresh component radar' --body-file "$RADAR_REPORT"
+            gh pr create --base "$BASE_BRANCH" --head "$RADAR_BRANCH" --title 'chore: refresh project radar' --body-file "$RADAR_REPORT"
           fi

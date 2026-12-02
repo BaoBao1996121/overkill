@@ -1,50 +1,57 @@
 # overkill
 
-[简体中文](README.md) · [Play online](https://baobao1996121.github.io/overkill/)
+[简体中文](README.md) · [Play online](https://baobao1996121.github.io/overkill/?lang=en)
 
-Snap together agents and workflows, then find the smallest architecture that works across nine business challenges.
+Read a business request, build a flow that passes every test case, and see what you can trim. Ten puzzles start with reading a photo of a warranty form, add policy lookup, memory, restart recovery, and external APIs, then let you simplify an overbuilt design.
 
-> Keep it simple. If three blocks do the job, leave the other nine in the box.
-
-| Build mode | Challenge clear |
-| --- | --- |
-| ![Two-source RAG in Build mode](docs/build-mode.png) | ![Three-star clear in Challenge mode](docs/challenge-clear.png) |
-
-<details>
-<summary>View a sample share card</summary>
-
-![An overkill share card with the architecture, score, and a QR code](docs/share-card.png)
-
-</details>
+![Desktop canvas showing separate photo and PDF branches that join to produce a receipt](docs/v2-desktop.png)
 
 ## How to play
 
-1. Pick any level on the map. All nine are open, covering cited answers, refund approval, parallel retrieval, long-term memory, read-only SQL, delegated research, human handoff, code review, and a fixed CSV conversion.
-2. In Build mode, drag a block onto the track or pick it up with the plus button, then choose a landing spot. On a phone, tap the block in the bottom drawer. Connections and scores update as you build. Ask for a hint or apply the smallest suggested build and undo it to compare.
-3. In Challenge mode, build first and press **Grade**. Aim to meet the hard requirements with as few blocks as possible. The map keeps your best star rating for each level in this browser.
-4. Import Markdown, TXT, CSV, text PDFs, screenshots, or pasted text to make a level. Review the extracted rules before using them. Export your build as Markdown, a PNG card, or a share link that reconstructs the architecture. Shared custom levels include the name and scoring rules. Source excerpts stay in the browser.
+1. Choose a puzzle and read the request and its limits. Each progression puzzle highlights what changed.
+2. Use **+** on the canvas to add a step. The **+** beside a block adds a branch. Choose whether to run all branches or pick one by condition. Use **Optional setup** if the flow needs memory across requests or must resume after a restart.
+3. Check two approach cards to compare their costs, trade-offs, and test case results at that placement. Select a test case in the request to highlight the route it takes.
+4. Select **Submit** to see which cases failed, which cost decides the ranking, and what would break if you removed a step. Expand a recommended design to preview it, then apply it if you like. Share a link, download a share card, or export an architecture brief.
 
-## Why simpler wins
+The desktop canvas runs left to right. With a block focused, press Tab to add a step, Enter to add a branch, or `/` to search. On a phone, build from top to bottom, tap **+** to place a card, and hold its handle to drag it.
 
-Start with what the business actually needs. When two designs deliver the same verifiable result, choose the one that's easier to understand and debug. It's the architecture equivalent of comparing time and space complexity when two algorithms solve the same problem. Here, the cost is the blocks and attachments you have to maintain.
+<details>
+<summary>Mobile canvas</summary>
 
-## How scoring works
+![Mobile canvas with a vertical flow and two branches](docs/v2-mobile.png)
 
-- **Hard requirements** must all be satisfied to clear the level. A hard conflict or exceeding the challenge budget sets the total to zero. Missing requirements and unresolved evidence also prevent a clear.
-- **Path checks** follow reachable execution paths and verify that each target has its required prerequisites. Every refund path, for example, must pass approval. Some levels also check parallel joins, delegated roles, or access to memory.
-- **Match range** starts at the share of requirement weight proven satisfied. The upper bound adds unverified weight. The lower bound is the total score unless a zero-score rule applies.
-- **Evidence confidence** is the share of weight with firm evidence of satisfaction or conflict. The scorecard shows confidence alongside match.
-- **Complexity** counts blocks and each attachment on an agent. Ties favor fewer components, then lower complexity. A clear earns three stars at a known minimum, two at one point over, and one beyond that. A cleared custom level with no proven minimum earns one star.
+</details>
 
-## Adding blocks or levels
+## Six kinds of approaches
 
-- Add blocks to the [catalog](app/data/catalog.json), including capabilities, allowed placements, use cases, and official evidence. Add an English display name if the original is Chinese.
-- Add level rules, a complexity budget, two passing builds, and counterexamples for overengineering and bypassing a hard constraint in [level data](app/data/levels.json).
-- The component radar proposes release and star updates and includes a weekly candidate list for human review. See the [contribution guide](CONTRIBUTING.md) for fields, checks, and dry-run instructions.
+| Category | Example approaches |
+| --- | --- |
+| Input parsing | Extract selectable PDF text, read scanned images, preserve table layout |
+| Models and routing | Apply explicit rules, return fixed fields, escalate hard requests to a stronger model |
+| Knowledge | Look up a ticket by number, search for policy keywords, search by meaning |
+| Memory | Keep the current conversation, save fields by account, extract preferences from history |
+| Tools and execution | Call an API from code, let a model choose a tool, confirm and prevent duplicate writes |
+| Runtime | Run a fixed flow, save checkpoints, resume work and waits after a restart |
+
+Place approaches on the canvas. Open-source projects are listed under their approaches. A puzzle asks for a specific project when it affects scoring. Published metrics link to their evidence and verification date. Metrics without evidence show **Unmeasured**. In-game fees, capacity, and latency use the puzzle's simulated deployment.
+
+## Scoring and recommendations
+
+Every case must meet the capability, ordering, traffic, per-request budget, and P95 requirements. Once all cases pass, the puzzle compares costs in order. The default order is added stateful services, average request cost, P95 latency, and block count. The first difference decides the ranking. A passing design earns one star if removing a part reduces its cost, two stars if no single removal does, and three stars if it matches or beats the recommendation.
+
+At build time, an offline search explores each puzzle's allowed designs using the same scoring function as player submissions. The **Proven optimal** label requires the search to finish. All tied designs are available. A player who submits a cheaper passing design earns the **Beat the recommendation** badge, and the puzzle's optimal label is suspended for the current page session.
+
+![Results explain the cost behind the rating. Two comparison cards show the parameters and case outcomes for their current placement](docs/v2-results-and-compare.png)
+
+## Contribute a puzzle or project
+
+- Add the business facts, numeric limits, and five to eight weighted test cases to the [puzzle data](app/data/puzzles.v2.json). Include examples of an overbuilt design and one with a missing requirement. Supply both languages.
+- Add the public repository, license, release, and verification sources to the [project data](app/data/projects.v2.json). Link the project from an entry in the [approach data](app/data/approaches.v2.json).
+- Rerun the solver regressions and review whether the optimal designs and close alternatives make engineering sense. See the [contribution guide](CONTRIBUTING.md) for fields and the radar workflow.
 
 ## Run locally
 
-Use Node.js 22 and npm.
+Use Node.js 22.13 or later and npm.
 
 ```sh
 cd app
@@ -52,15 +59,8 @@ npm ci
 npm run dev
 npm test
 npm run build
-npm run preview
 ```
 
-Use the URL printed in the terminal. Production builds are served under `/overkill/`.
-
-## Roadmap
-
-- Add business challenges and architecture counterexamples with more real-world constraints.
-- Expand Word, PowerPoint, and Feishu Docs imports and make complex rules easier to review.
-- Make it easier to compare designs and contribute shareable custom levels.
+Open the address printed in the terminal. Production builds use the `/overkill/` prefix.
 
 [MIT License](LICENSE)

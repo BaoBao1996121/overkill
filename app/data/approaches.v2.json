@@ -1,0 +1,1411 @@
+{
+  "v": 2,
+  "approaches": [
+    {
+      "id": "native-text",
+      "name": "PDF 直接取文字",
+      "category": "input",
+      "capabilities": {
+        "text": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/jsvine/pdfplumber#usage",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [],
+        "evidence_url": "https://github.com/jsvine/pdfplumber#usage",
+        "checkedAt": "2026-12-02",
+        "note": "此处按进程内库、独立命令或本地文件方式运行，且未引入新的有状态服务。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 0,
+        "evidence_url": "https://github.com/jsvine/pdfplumber#usage",
+        "checkedAt": "2026-12-02",
+        "note": "示例部署不调用计费模型，此档仅统计模型调用费用。"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://github.com/jsvine/pdfplumber#usage",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "从可复制文字的 PDF 读取文本，保留原文字符。",
+      "avoid": "遇到纯扫描件就读不到文字。复杂表格也可能丢失结构。",
+      "projectIds": [
+        "pdfjs",
+        "pdfplumber"
+      ],
+      "en": {
+        "name": "Extract text from PDFs",
+        "fit": "Reads selectable text from a PDF and preserves its original characters.",
+        "avoid": "Image-only scans have no text to extract. Complex table structure can also be lost."
+      }
+    },
+    {
+      "id": "ocr",
+      "name": "图片文字识别（OCR）",
+      "category": "input",
+      "capabilities": {
+        "text": true,
+        "ocr": true
+      },
+      "evidence": {
+        "evidence_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [],
+        "evidence_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+        "checkedAt": "2026-12-02",
+        "note": "此处按进程内库、独立命令或本地文件方式运行，且未引入新的有状态服务。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 0,
+        "evidence_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+        "checkedAt": "2026-12-02",
+        "note": "示例部署不调用计费模型，此档仅统计模型调用费用。"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "把扫描件或照片里的字转成文本。处理 PDF 时先把页面转成图片。",
+      "avoid": "已有可复制文字时会多做一遍。识字结果也无法还原合并单元格。",
+      "projectIds": [
+        "paddleocr",
+        "tesseract"
+      ],
+      "en": {
+        "name": "Read text from images (OCR)",
+        "fit": "Turns words in scans or photos into text. PDF pages are rendered as images first.",
+        "avoid": "Repeats work on selectable text and cannot recover merged table cells."
+      }
+    },
+    {
+      "id": "layout-parse",
+      "name": "读取版面和表格",
+      "category": "input",
+      "capabilities": {
+        "text": true,
+        "ocr": true,
+        "layout": true
+      },
+      "evidence": {
+        "evidence_url": "https://docling-project.github.io/docling/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://docling-project.github.io/docling/#quick-start",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "识别文本、栏位和表格，保留每段内容在页面上的关系。",
+      "avoid": "只需读几行普通文字时，解析版面会增加成本。",
+      "projectIds": [
+        "mineru",
+        "docling"
+      ],
+      "en": {
+        "name": "Read layout and tables",
+        "fit": "Extracts text, columns, and tables while preserving how content is arranged on the page.",
+        "avoid": "Adds cost when you only need a few lines of plain text."
+      }
+    },
+    {
+      "id": "multimodal",
+      "name": "让模型直接看图",
+      "category": "input",
+      "capabilities": {
+        "text": true,
+        "ocr": true,
+        "layout": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/QwenLM/Qwen2.5-VL",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "把图片交给能看图的模型，让它结合文字和版面理解内容。",
+      "avoid": "批量逐字转录长文档时，字符和格式可能不稳定。",
+      "projectIds": [
+        "qwen-vl"
+      ],
+      "en": {
+        "name": "Let a model read the image",
+        "fit": "Sends the image to a vision model so it can interpret words and layout together.",
+        "avoid": "Character-level transcription can be inconsistent across long documents."
+      }
+    },
+    {
+      "id": "rules",
+      "name": "按明确规则判断",
+      "category": "model",
+      "capabilities": {
+        "classify": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/jruizgit/rules#readme",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [],
+        "evidence_url": "https://github.com/jruizgit/rules#readme",
+        "checkedAt": "2026-12-02",
+        "note": "此处按进程内库、独立命令或本地文件方式运行，且未引入新的有状态服务。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 0,
+        "evidence_url": "https://github.com/jruizgit/rules#readme",
+        "checkedAt": "2026-12-02",
+        "note": "示例部署不调用计费模型，此档仅统计模型调用费用。"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "用可测试的条件和阈值做判断，例如检查金额是否超限。",
+      "avoid": "规则难以覆盖依赖语境或未写明的判断。",
+      "projectIds": [
+        "durable-rules",
+        "transitions"
+      ],
+      "en": {
+        "name": "Apply explicit rules",
+        "fit": "Makes a decision using testable conditions, such as whether an amount exceeds a threshold.",
+        "avoid": "Rules struggle when the decision depends on implicit or contextual meaning."
+      }
+    },
+    {
+      "id": "single-call",
+      "name": "只调用一次模型",
+      "category": "model",
+      "capabilities": {
+        "summarize": true
+      },
+      "evidence": {
+        "evidence_url": "https://docs.litellm.ai/docs/completion/input",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 1,
+        "evidence_url": "https://docs.litellm.ai/docs/completion/input",
+        "checkedAt": "2026-12-02",
+        "note": "按示例只发一次模型请求，停用回退及重试，以标准调用为 1 倍。"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://docs.litellm.ai/docs/completion/input",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "一次请求完成摘要、改写或简单提取。",
+      "avoid": "需要验证固定字段或调用外部接口时，还要安排后续处理。",
+      "projectIds": [
+        "litellm"
+      ],
+      "en": {
+        "name": "Call a model once",
+        "fit": "Uses one request to summarize, rewrite, or extract simple information.",
+        "avoid": "You still need a way to validate fixed fields or call external services."
+      }
+    },
+    {
+      "id": "structured",
+      "name": "按固定字段输出",
+      "category": "model",
+      "capabilities": {
+        "format": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/dottxt-ai/outlines#readme",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://github.com/dottxt-ai/outlines#readme",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "约定字段和类型，生成符合要求的 JSON，方便下游程序直接读取。",
+      "avoid": "如果只需要写给人看的自由文本，固定字段会增加约束。",
+      "projectIds": [
+        "outlines",
+        "instructor",
+        "pydantic"
+      ],
+      "en": {
+        "name": "Return fixed fields",
+        "fit": "Produces JSON with agreed field names and types so another program can read it.",
+        "avoid": "A fixed schema adds constraints when people only need a free-text reply."
+      }
+    },
+    {
+      "id": "escalate",
+      "name": "先问小模型，难题交给大模型",
+      "category": "model",
+      "capabilities": {
+        "classify": true,
+        "summarize": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/lm-sys/RouteLLM#readme",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "用较便宜的模型处理简单请求，拿不准时转给更强的模型。",
+      "avoid": "需要样例校准转交条件。判断错会让难请求滞留在较弱的模型。",
+      "projectIds": [
+        "route-llm",
+        "litellm"
+      ],
+      "en": {
+        "name": "Use a small model, then escalate",
+        "fit": "Uses a cheaper model for easy requests and sends uncertain cases to a stronger model.",
+        "avoid": "Needs examples to tune escalation. A wrong decision can leave a hard request with the weaker model."
+      }
+    },
+    {
+      "id": "review",
+      "name": "生成后再独立检查",
+      "category": "model",
+      "capabilities": {
+        "format": true,
+        "review": true,
+        "summarize": true
+      },
+      "evidence": {
+        "evidence_url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "先生成结果，再让另一道独立检查决定接受还是要求重做。",
+      "avoid": "只需验证字段或类型时，直接用程序校验更省。",
+      "projectIds": [
+        "ragas",
+        "deepeval",
+        "promptfoo"
+      ],
+      "en": {
+        "name": "Generate, then review",
+        "fit": "Generates an answer and uses a separate check to accept it or send it back for revision.",
+        "avoid": "A programmatic check is cheaper when only fields and types need validation."
+      }
+    },
+    {
+      "id": "source-read",
+      "name": "读指定文件全文",
+      "category": "knowledge",
+      "capabilities": {
+        "quote": true,
+        "source-file": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/tobi/qmd#readme",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [],
+        "evidence_url": "https://github.com/tobi/qmd#readme",
+        "checkedAt": "2026-12-02",
+        "note": "此处按进程内库、独立命令或本地文件方式运行，且未引入新的有状态服务。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 0,
+        "evidence_url": "https://github.com/tobi/qmd#readme",
+        "checkedAt": "2026-12-02",
+        "note": "只打开指定文件的实现不调用计费模型。把原文装入模型上下文时，按实际输入和输出费用另计。"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "已知该读哪份文件时，直接打开全文引用，也可把全文交给模型阅读。",
+      "avoid": "文件太多、文件名未知或反复传入长文档时，成本会增加。",
+      "projectIds": [
+        "qmd",
+        "langchain"
+      ],
+      "en": {
+        "name": "Read the whole source file",
+        "fit": "Opens a known file in full for direct quoting or gives its text to the model.",
+        "avoid": "Costs rise with long repeated inputs, and it needs a known source file."
+      }
+    },
+    {
+      "id": "exact-query",
+      "name": "按编号精确查询",
+      "category": "knowledge",
+      "capabilities": {
+        "keyed": true
+      },
+      "evidence": {
+        "evidence_url": "https://www.sqlite.org/serverless.html",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [],
+        "evidence_url": "https://www.sqlite.org/serverless.html",
+        "checkedAt": "2026-12-02",
+        "note": "SQLite 随应用进程运行，数据库文件不计为独立服务。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 0,
+        "evidence_url": "https://www.sqlite.org/serverless.html",
+        "checkedAt": "2026-12-02",
+        "note": "示例部署不调用计费模型，此档仅统计模型调用费用。"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://www.sqlite.org/quickstart.html",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "拿已知编号、账号或其他唯一键找到对应记录。",
+      "avoid": "开放式问题没有可提取的键时，找不到相关记录。",
+      "projectIds": [
+        "sqlite",
+        "postgres"
+      ],
+      "en": {
+        "name": "Look up by exact key",
+        "fit": "Finds a record using a known ticket number, account, or other exact key.",
+        "avoid": "Needs a key that can be extracted from the request."
+      }
+    },
+    {
+      "id": "bm25",
+      "name": "按关键词查条款（BM25）",
+      "category": "knowledge",
+      "capabilities": {
+        "keyword": true,
+        "quote": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/xhluca/bm25s#quickstart",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [],
+        "evidence_url": "https://github.com/xhluca/bm25s#quickstart",
+        "checkedAt": "2026-12-02",
+        "note": "此处按进程内库、独立命令或本地文件方式运行，且未引入新的有状态服务。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 0,
+        "evidence_url": "https://github.com/xhluca/bm25s#quickstart",
+        "checkedAt": "2026-12-02",
+        "note": "示例部署不调用计费模型，此档仅统计模型调用费用。"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://github.com/xhluca/bm25s#quickstart",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "用原文里的型号、缩写或条款词找匹配段落，并保留原句。",
+      "avoid": "同一意思换一种完全不同的说法时，可能搜不到。",
+      "projectIds": [
+        "rank-bm25",
+        "bm25s",
+        "tantivy",
+        "haystack"
+      ],
+      "en": {
+        "name": "Search for keywords (BM25)",
+        "fit": "Finds passages by matching model numbers, abbreviations, or policy terms and keeps the original wording.",
+        "avoid": "It can miss a match when the same idea is expressed in very different words."
+      }
+    },
+    {
+      "id": "vector",
+      "name": "按意思找资料，再排一遍",
+      "category": "knowledge",
+      "capabilities": {
+        "semantic": true,
+        "quote": true
+      },
+      "evidence": {
+        "evidence_url": "https://qdrant.tech/documentation/concepts/hybrid-queries/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [
+          "qdrant"
+        ],
+        "evidence_url": "https://qdrant.tech/documentation/quickstart/",
+        "checkedAt": "2026-12-02",
+        "note": "此处按单个 Qdrant 节点部署，重排在应用进程内完成。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "先找含义相近的段落，再把最相关的证据排到前面。",
+      "avoid": "已有一个准确编号就能查到时，两轮搜索会增加成本。",
+      "projectIds": [
+        "qdrant",
+        "milvus",
+        "pgvector",
+        "weaviate",
+        "bge-reranker"
+      ],
+      "en": {
+        "name": "Search by meaning, then rerank",
+        "fit": "Finds passages with similar meanings, then puts the most relevant evidence first.",
+        "avoid": "Two search stages add cost if one exact lookup is enough."
+      }
+    },
+    {
+      "id": "wiki",
+      "name": "把资料整理成 Wiki",
+      "category": "knowledge",
+      "capabilities": {
+        "summarize": true,
+        "source-file": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/MarkusPfundstein/mcp-obsidian#readme",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "把多份文档汇成可维护的主题页、摘要和链接。",
+      "avoid": "原文频繁变更并且必须逐字引用时，摘要容易过时。",
+      "projectIds": [
+        "qmd",
+        "obsidian-mcp"
+      ],
+      "en": {
+        "name": "Turn documents into a wiki",
+        "fit": "Organizes multiple documents into maintainable topic pages, summaries, and links.",
+        "avoid": "Summaries can go stale when source text changes often and must be quoted exactly."
+      }
+    },
+    {
+      "id": "graph",
+      "name": "沿关系图查资料",
+      "category": "knowledge",
+      "capabilities": {
+        "relations": true,
+        "summarize": true
+      },
+      "evidence": {
+        "evidence_url": "https://microsoft.github.io/graphrag/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "把人物、产品或条款等连接起来，顺着关系查跨文档的答案。",
+      "avoid": "只查一条普通记录时图的维护成本高，更新太快也可能跟不上。",
+      "projectIds": [
+        "graphrag",
+        "graphiti"
+      ],
+      "en": {
+        "name": "Search through relationships",
+        "fit": "Connects people, products, or policies so a query can follow relationships across documents.",
+        "avoid": "Maintaining the graph costs more for simple lookups or frequently changing data."
+      }
+    },
+    {
+      "id": "session-memory",
+      "name": "保留本次对话",
+      "category": "memory",
+      "capabilities": {
+        "session": true,
+        "persist": false
+      },
+      "evidence": {
+        "evidence_url": "https://openai.github.io/openai-agents-python/sessions/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "保留同一次对话的前几轮消息，方便后面接着说。",
+      "avoid": "结束对话后，再开新会话时无法按账号找回指定字段。",
+      "projectIds": [
+        "openai-agents-sdk",
+        "langgraph"
+      ],
+      "en": {
+        "name": "Keep the current conversation",
+        "fit": "Keeps earlier messages in the same conversation so later turns have context.",
+        "avoid": "A new session cannot look up a fixed account field from this history."
+      }
+    },
+    {
+      "id": "field-memory",
+      "name": "按账号保存字段",
+      "category": "memory",
+      "capabilities": {
+        "session": true,
+        "persist": true
+      },
+      "evidence": {
+        "evidence_url": "https://www.postgresql.org/docs/current/sql-insert.html",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "把称呼等字段原样存到账号下，下次用同一账号读取。",
+      "avoid": "它只保存指定的值，无法从杂乱历史里推断偏好。",
+      "projectIds": [
+        "postgres",
+        "sqlite",
+        "pgvector"
+      ],
+      "en": {
+        "name": "Save fields by account",
+        "fit": "Stores values such as a preferred salutation verbatim and reads them back for the same account.",
+        "avoid": "It stores chosen fields and cannot infer preferences from unstructured history."
+      }
+    },
+    {
+      "id": "mem0",
+      "name": "从历史对话提炼偏好",
+      "category": "memory",
+      "capabilities": {
+        "session": true,
+        "semantic": true
+      },
+      "evidence": {
+        "evidence_url": "https://docs.mem0.ai/open-source/overview",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "从多次对话总结事实和偏好，遇到相关任务时再找回来。",
+      "avoid": "如果字段必须按账号原样覆盖，提炼过程可能改写值。",
+      "projectIds": [
+        "mem0"
+      ],
+      "en": {
+        "name": "Extract preferences from history",
+        "fit": "Distills facts and preferences from past conversations and retrieves them when relevant.",
+        "avoid": "Extraction may rewrite a value that must be stored verbatim per account."
+      }
+    },
+    {
+      "id": "openviking",
+      "name": "按层级整理上下文",
+      "category": "memory",
+      "capabilities": {
+        "session": true,
+        "semantic": true
+      },
+      "evidence": {
+        "evidence_url": "https://github.com/volcengine/OpenViking#readme",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "用目录和层级组织对话、资料与任务上下文，按需要取用。",
+      "avoid": "只保存少量固定字段时，这套组织方式会增加维护。",
+      "projectIds": [
+        "openviking"
+      ],
+      "en": {
+        "name": "Organize context in layers",
+        "fit": "Organizes conversations, sources, and task context in a hierarchy for selective access.",
+        "avoid": "The hierarchy adds maintenance when only a few fixed fields are needed."
+      }
+    },
+    {
+      "id": "agent-memory",
+      "name": "让智能体维护历史",
+      "category": "memory",
+      "capabilities": {
+        "session": true,
+        "semantic": true,
+        "relations": true
+      },
+      "evidence": {
+        "evidence_url": "https://docs.letta.com/guides/agents/memory",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "让智能体自己管理需要长久保留的信息，如人物、偏好和关系。",
+      "avoid": "由智能体决定写什么时，很难保证业务字段始终原样保存。",
+      "projectIds": [
+        "letta",
+        "letta-code",
+        "graphiti"
+      ],
+      "en": {
+        "name": "Let the agent manage history",
+        "fit": "Lets the agent maintain long-lived information such as people, preferences, and relationships.",
+        "avoid": "Agent-managed writes make strict, verbatim field storage harder to guarantee."
+      }
+    },
+    {
+      "id": "program-call",
+      "name": "程序直接调接口",
+      "category": "execution",
+      "capabilities": {
+        "call": true,
+        "keyed": true
+      },
+      "evidence": {
+        "evidence_url": "https://www.python-httpx.org/quickstart/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [],
+        "evidence_url": "https://www.python-httpx.org/quickstart/",
+        "checkedAt": "2026-12-02",
+        "note": "此处按进程内库、独立命令或本地文件方式运行，且未引入新的有状态服务。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": 0,
+        "evidence_url": "https://www.python-httpx.org/quickstart/",
+        "checkedAt": "2026-12-02",
+        "note": "示例部署不调用计费模型，此档仅统计模型调用费用。"
+      },
+      "effort": {
+        "value": "片段",
+        "evidence_url": "https://www.python-httpx.org/quickstart/",
+        "checkedAt": "2026-12-02",
+        "note": "按官方最小调用示例涉及的代码量估档。"
+      },
+      "fit": "已知接口和参数时，程序按固定规则发出请求，再读取结果。",
+      "avoid": "无法提前确定调用哪个工具或填什么参数时，需要先做判断。",
+      "projectIds": [
+        "httpx",
+        "requests"
+      ],
+      "en": {
+        "name": "Call an API from code",
+        "fit": "Uses fixed rules to call a known API with known parameters and read the response.",
+        "avoid": "Needs an earlier decision if the tool or parameters are unclear."
+      }
+    },
+    {
+      "id": "function-call",
+      "name": "让模型选工具、填参数",
+      "category": "execution",
+      "capabilities": {
+        "call": true,
+        "keyed": true
+      },
+      "evidence": {
+        "evidence_url": "https://openai.github.io/openai-agents-python/tools/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "模型从允许的工具中挑一个，并把自然语言变成待校验的参数。",
+      "avoid": "已有唯一接口和参数映射时，多一次判断会增加成本。",
+      "projectIds": [
+        "openai-agents-sdk",
+        "pydantic-ai",
+        "instructor"
+      ],
+      "en": {
+        "name": "Let the model pick a tool",
+        "fit": "Chooses from allowed tools and turns natural language into arguments the program can validate.",
+        "avoid": "Adds a decision when the API and argument mapping are already fixed."
+      }
+    },
+    {
+      "id": "mcp-tools",
+      "name": "用 MCP 接入工具",
+      "category": "execution",
+      "capabilities": {
+        "call": true,
+        "protocol": true
+      },
+      "evidence": {
+        "evidence_url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "用统一协议把一批工具提供给多个支持 MCP 的客户端。",
+      "avoid": "只接一个固定业务接口时，协议适配可能比直接调用更贵。",
+      "projectIds": [
+        "mcp",
+        "mcp-python"
+      ],
+      "en": {
+        "name": "Connect tools through MCP",
+        "fit": "Uses one protocol to expose tools to several MCP-compatible clients.",
+        "avoid": "A single fixed API can be cheaper to call directly."
+      }
+    },
+    {
+      "id": "sandbox",
+      "name": "在隔离环境里运行代码",
+      "category": "execution",
+      "capabilities": {
+        "sandbox": true
+      },
+      "evidence": {
+        "evidence_url": "https://e2b.dev/docs",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "把用户或模型提供的代码放进受限环境，限制文件和资源访问。",
+      "avoid": "只调用固定的只读接口时，一般用不到代码执行环境。",
+      "projectIds": [
+        "e2b"
+      ],
+      "en": {
+        "name": "Run code in a sandbox",
+        "fit": "Runs user-provided or model-generated code with restricted access to files and resources.",
+        "avoid": "A fixed read-only API usually needs no code execution environment."
+      }
+    },
+    {
+      "id": "confirm",
+      "name": "人工确认，并防止重复执行",
+      "category": "execution",
+      "capabilities": {
+        "confirm": true
+      },
+      "evidence": {
+        "evidence_url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "先请人确认，再用唯一请求标识确保同一写操作只生效一次。",
+      "avoid": "只读请求失败可直接重试，人工确认会拖慢流程。",
+      "projectIds": [
+        "langgraph",
+        "temporal",
+        "dbos"
+      ],
+      "en": {
+        "name": "Confirm and prevent duplicate writes",
+        "fit": "Asks for approval, then uses a unique request key so a repeated write has only one effect.",
+        "avoid": "Approval slows down read-only requests that are safe to retry."
+      }
+    },
+    {
+      "id": "delegate",
+      "name": "把子任务交给专门智能体",
+      "category": "execution",
+      "capabilities": {
+        "delegate": true
+      },
+      "evidence": {
+        "evidence_url": "https://google.github.io/adk-docs/agents/multi-agents/",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "把有独立权限、工具或专业资料的子任务交给对应智能体。",
+      "avoid": "一步即可完成的固定操作会多一次交接。",
+      "projectIds": [
+        "crewai",
+        "a2a",
+        "google-adk",
+        "smolagents",
+        "microsoft-agent-framework"
+      ],
+      "en": {
+        "name": "Delegate to a specialist agent",
+        "fit": "Hands a subtask to an agent with its own permissions, tools, or specialist sources.",
+        "avoid": "A fixed one-step operation gains an extra handoff."
+      }
+    },
+    {
+      "id": "loop",
+      "name": "自己写执行循环",
+      "category": "runtime",
+      "capabilities": {
+        "call": true,
+        "checkpoint": false,
+        "durable": false
+      },
+      "evidence": {
+        "evidence_url": "https://openai.github.io/openai-agents-python/running_agents/#the-agent-loop",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "用代码控制何时调用工具、重试或结束。需要恢复时再实现断点与恢复逻辑。",
+      "avoid": "固定短流程可以直接顺序执行。自行维护恢复也需要额外投入。",
+      "projectIds": [
+        "claude-agent-sdk",
+        "openai-agents-sdk",
+        "pydantic-ai",
+        "postgres",
+        "transitions"
+      ],
+      "en": {
+        "name": "Write your own execution loop",
+        "fit": "Uses code to decide when to call tools, retry, or stop. Recovery requires implementing checkpoints and resumption.",
+        "avoid": "A short fixed flow can run directly, and custom recovery adds maintenance."
+      }
+    },
+    {
+      "id": "checkpoint",
+      "name": "保存断点，恢复到步骤",
+      "category": "runtime",
+      "capabilities": {
+        "checkpoint": true,
+        "durable": false
+      },
+      "evidence": {
+        "evidence_url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [
+          "postgres"
+        ],
+        "evidence_url": "https://docs.langchain.com/oss/python/langgraph/add-memory",
+        "checkedAt": "2026-12-02",
+        "note": "此处按 PostgreSQL 检查点实现，服务已存在时可复用。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "执行到关键位置就保存状态，故障后从已保存的步骤接着跑。",
+      "avoid": "长期等待外部事件时，还需要额外的唤醒和调度机制。",
+      "projectIds": [
+        "langgraph"
+      ],
+      "en": {
+        "name": "Save checkpoints between steps",
+        "fit": "Saves state at key points so a failed run can resume from a saved step.",
+        "avoid": "Long waits for external events need another mechanism to wake and schedule the run."
+      }
+    },
+    {
+      "id": "workflow",
+      "name": "重启后继续的工作流",
+      "category": "runtime",
+      "capabilities": {
+        "checkpoint": true,
+        "durable": true
+      },
+      "evidence": {
+        "evidence_url": "https://docs.dbos.dev/python/tutorials/workflow-tutorial",
+        "checkedAt": "2026-12-02"
+      },
+      "infrastructure": {
+        "value": [
+          "postgres"
+        ],
+        "evidence_url": "https://docs.dbos.dev/python/tutorials/workflow-tutorial",
+        "checkedAt": "2026-12-02",
+        "note": "此处按 DBOS 使用 PostgreSQL 的部署方式计；Temporal 部署所需服务另计。"
+      },
+      "latency": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fee": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "effort": {
+        "value": null,
+        "evidence_url": null,
+        "checkedAt": null,
+        "note": "未测"
+      },
+      "fit": "把执行进度和等待状态持久保存，机器重启后还能接着等或继续跑。",
+      "avoid": "几百毫秒就能跑完且可以重试的任务，一般用不到它。",
+      "projectIds": [
+        "temporal",
+        "dbos"
+      ],
+      "en": {
+        "name": "Run a workflow that survives restarts",
+        "fit": "Persists progress and waiting state so a run can resume after a machine restarts.",
+        "avoid": "Short jobs that can be safely retried rarely need this setup."
+      }
+    }
+  ]
+}
