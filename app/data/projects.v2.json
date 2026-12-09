@@ -7,7 +7,7 @@
       "repository": "https://github.com/mozilla/pdf.js",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 54216,
+      "stars": 54264,
       "release": {
         "version": "v6.5.438",
         "publishedAt": "2026-11-01",
@@ -16,7 +16,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/mozilla/pdf.js",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -26,7 +26,7 @@
       "repository": "https://github.com/jsvine/pdfplumber",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 10943,
+      "stars": 10958,
       "release": {
         "version": "v0.11.11",
         "publishedAt": "2026-11-21",
@@ -35,7 +35,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/jsvine/pdfplumber",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -45,16 +45,16 @@
       "repository": "https://github.com/PaddlePaddle/PaddleOCR",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 93593,
+      "stars": 94098,
       "release": {
-        "version": "v3.7.0",
-        "publishedAt": "2026-06-11",
-        "url": "https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.7.0"
+        "version": "v3.8.0",
+        "publishedAt": "2026-12-03",
+        "url": "https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/PaddlePaddle/PaddleOCR",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -64,7 +64,7 @@
       "repository": "https://github.com/tesseract-ocr/tesseract",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 77751,
+      "stars": 77847,
       "release": {
         "version": "5.5.5",
         "publishedAt": "2026-11-26",
@@ -73,7 +73,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/tesseract-ocr/tesseract",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -83,16 +83,16 @@
       "repository": "https://github.com/opendatalab/MinerU",
       "license": "MinerU Open Source License（Apache-2.0 加附加条款）",
       "licenseUrl": "https://github.com/opendatalab/MinerU/blob/master/LICENSE.md",
-      "stars": 84603,
+      "stars": 84965,
       "release": {
-        "version": "mineru-4.3.0-released",
-        "publishedAt": "2026-12-01",
-        "url": "https://github.com/opendatalab/MinerU/releases/tag/mineru-4.3.0-released"
+        "version": "mineru-4.4.1-released",
+        "publishedAt": "2026-12-09",
+        "url": "https://github.com/opendatalab/MinerU/releases/tag/mineru-4.4.1-released"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/opendatalab/MinerU",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -102,16 +102,16 @@
       "repository": "https://github.com/docling-project/docling",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 71294,
+      "stars": 71735,
       "release": {
-        "version": "v2.155.0",
-        "publishedAt": "2026-11-30",
-        "url": "https://github.com/docling-project/docling/releases/tag/v2.155.0"
+        "version": "v2.157.0",
+        "publishedAt": "2026-12-08",
+        "url": "https://github.com/docling-project/docling/releases/tag/v2.157.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/docling-project/docling",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -121,12 +121,12 @@
       "repository": "https://github.com/QwenLM/Qwen3-VL",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 20283,
+      "stars": 20312,
       "release": null,
       "verified": false,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/QwenLM/Qwen2.5-VL",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -174,16 +174,16 @@
       "repository": "https://github.com/BerriAI/litellm",
       "license": "MIT（核心）/ 商业许可证（Enterprise）",
       "licenseUrl": "https://github.com/BerriAI/litellm/blob/main/LICENSE",
-      "stars": 64287,
+      "stars": 64853,
       "release": {
-        "version": "v1.112.0",
-        "publishedAt": "2026-12-01",
-        "url": "https://github.com/BerriAI/litellm/releases/tag/v1.112.0"
+        "version": "v1.113.0",
+        "publishedAt": "2026-12-08",
+        "url": "https://github.com/BerriAI/litellm/releases/tag/v1.113.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/BerriAI/litellm",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -193,7 +193,7 @@
       "repository": "https://github.com/dottxt-ai/outlines",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 16030,
+      "stars": 16039,
       "release": {
         "version": "1.3.3",
         "publishedAt": "2026-08-06",
@@ -202,7 +202,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/dottxt-ai/outlines",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -212,7 +212,7 @@
       "repository": "https://github.com/567-labs/instructor",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 14163,
+      "stars": 14175,
       "release": {
         "version": "v1.18.0",
         "publishedAt": "2026-11-26",
@@ -221,7 +221,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/instructor-ai/instructor",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -231,7 +231,7 @@
       "repository": "https://github.com/pydantic/pydantic",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 29776,
+      "stars": 29930,
       "release": {
         "version": "v2.14.4",
         "publishedAt": "2026-11-19",
@@ -240,7 +240,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/pydantic/pydantic",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -250,12 +250,12 @@
       "repository": "https://github.com/lm-sys/RouteLLM",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 5749,
+      "stars": 5758,
       "release": null,
       "verified": false,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/lm-sys/RouteLLM",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -265,7 +265,7 @@
       "repository": "https://github.com/vibrantlabsai/ragas",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/vibrantlabsai/ragas/main/LICENSE",
-      "stars": 16494,
+      "stars": 16581,
       "release": {
         "version": "v0.4.4",
         "publishedAt": "2026-11-14",
@@ -274,7 +274,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/?h=faithfulness",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -284,7 +284,7 @@
       "repository": "https://github.com/confident-ai/deepeval",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/confident-ai/deepeval/main/LICENSE.md",
-      "stars": 19824,
+      "stars": 20159,
       "release": {
         "version": "4.3.6",
         "publishedAt": "2026-11-25",
@@ -293,7 +293,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://deepeval.com/docs/getting-started",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -303,16 +303,16 @@
       "repository": "https://github.com/promptfoo/promptfoo",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/promptfoo/promptfoo/main/LICENSE",
-      "stars": 27912,
+      "stars": 28195,
       "release": {
-        "version": "0.126.0",
-        "publishedAt": "2026-11-18",
-        "url": "https://github.com/promptfoo/promptfoo/releases/tag/0.126.0"
+        "version": "0.127.0",
+        "publishedAt": "2026-12-02",
+        "url": "https://github.com/promptfoo/promptfoo/releases/tag/0.127.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://www.promptfoo.dev/docs/intro/",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -322,7 +322,7 @@
       "repository": "https://github.com/tobi/qmd",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 31775,
+      "stars": 31963,
       "release": {
         "version": "v2.9.0",
         "publishedAt": "2026-11-18",
@@ -331,7 +331,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/tobi/qmd",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -341,16 +341,16 @@
       "repository": "https://github.com/langchain-ai/langchain",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 150261,
+      "stars": 150587,
       "release": {
-        "version": "langchain-core==1.8.5",
-        "publishedAt": "2026-11-25",
-        "url": "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.8.5"
+        "version": "langchain-core==1.9.3",
+        "publishedAt": "2026-12-09",
+        "url": "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.3"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/langchain-ai/langchain",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -360,7 +360,7 @@
       "repository": "https://github.com/sqlite/sqlite",
       "license": "Public Domain",
       "licenseUrl": "https://www.sqlite.org/copyright.html",
-      "stars": 11222,
+      "stars": 11345,
       "release": {
         "version": "3.54.1",
         "publishedAt": "2026-10-16",
@@ -369,7 +369,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/sqlite/sqlite",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -379,7 +379,7 @@
       "repository": "https://github.com/postgres/postgres",
       "license": "PostgreSQL License",
       "licenseUrl": "https://www.postgresql.org/about/licence/",
-      "stars": 23028,
+      "stars": 23142,
       "release": {
         "version": "19.0",
         "publishedAt": "2026-11-19",
@@ -388,7 +388,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/postgres/postgres",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -398,7 +398,7 @@
       "repository": "https://github.com/dorianbrown/rank_bm25",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 1421,
+      "stars": 1428,
       "release": {
         "version": "0.2.2",
         "publishedAt": "2022-02-16",
@@ -407,7 +407,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/dorianbrown/rank_bm25",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -417,7 +417,7 @@
       "repository": "https://github.com/xhluca/bm25s",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 1831,
+      "stars": 1838,
       "release": {
         "version": "0.3.17",
         "publishedAt": "2026-11-13",
@@ -426,7 +426,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/xhluca/bm25s",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -436,7 +436,7 @@
       "repository": "https://github.com/quickwit-oss/tantivy",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 16516,
+      "stars": 16568,
       "release": {
         "version": "0.26.1",
         "publishedAt": "2026-05-10",
@@ -445,7 +445,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/quickwit-oss/tantivy",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -455,7 +455,7 @@
       "repository": "https://github.com/deepset-ai/haystack",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 27149,
+      "stars": 27194,
       "release": {
         "version": "v3.5.0",
         "publishedAt": "2026-11-10",
@@ -464,7 +464,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/deepset-ai/haystack",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -474,7 +474,7 @@
       "repository": "https://github.com/qdrant/qdrant",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/qdrant/qdrant/master/LICENSE",
-      "stars": 35844,
+      "stars": 35951,
       "release": {
         "version": "v1.20.3",
         "publishedAt": "2026-12-01",
@@ -483,7 +483,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://qdrant.tech/documentation/",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -493,7 +493,7 @@
       "repository": "https://github.com/milvus-io/milvus",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/milvus-io/milvus/master/LICENSE",
-      "stars": 46782,
+      "stars": 46843,
       "release": {
         "version": "v3.0.7",
         "publishedAt": "2026-11-30",
@@ -502,7 +502,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://milvus.io/docs",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -512,7 +512,7 @@
       "repository": "https://github.com/pgvector/pgvector",
       "license": "PostgreSQL License",
       "licenseUrl": "https://raw.githubusercontent.com/pgvector/pgvector/master/LICENSE",
-      "stars": 23894,
+      "stars": 23986,
       "release": {
         "version": "v0.8.7",
         "publishedAt": "2026-10-01",
@@ -521,7 +521,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://github.com/pgvector/pgvector",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -531,16 +531,16 @@
       "repository": "https://github.com/weaviate/weaviate",
       "license": "BSD-3-Clause / Weaviate License",
       "licenseUrl": "https://raw.githubusercontent.com/weaviate/weaviate/main/LICENSE",
-      "stars": 16975,
+      "stars": 16991,
       "release": {
-        "version": "v1.41.0",
-        "publishedAt": "2026-11-23",
-        "url": "https://github.com/weaviate/weaviate/releases/tag/v1.41.0"
+        "version": "v1.41.2",
+        "publishedAt": "2026-12-08",
+        "url": "https://github.com/weaviate/weaviate/releases/tag/v1.41.2"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://docs.weaviate.io/weaviate",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -550,7 +550,7 @@
       "repository": "https://github.com/FlagOpen/FlagEmbedding",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/FlagOpen/FlagEmbedding/master/LICENSE",
-      "stars": 12381,
+      "stars": 12405,
       "release": {
         "version": "v1.4.2",
         "publishedAt": "2026-08-24",
@@ -559,7 +559,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://huggingface.co/BAAI/bge-reranker-v2-m3",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -569,12 +569,12 @@
       "repository": "https://github.com/MarkusPfundstein/mcp-obsidian",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 4559,
+      "stars": 4574,
       "release": null,
       "verified": false,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/MarkusPfundstein/mcp-obsidian",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -584,7 +584,7 @@
       "repository": "https://github.com/microsoft/graphrag",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 36804,
+      "stars": 36989,
       "release": {
         "version": "v3.3.0",
         "publishedAt": "2026-10-08",
@@ -593,7 +593,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/microsoft/graphrag",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -603,7 +603,7 @@
       "repository": "https://github.com/getzep/graphiti",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/getzep/graphiti/main/LICENSE",
-      "stars": 33232,
+      "stars": 33433,
       "release": {
         "version": "v0.32.1",
         "publishedAt": "2026-11-24",
@@ -612,7 +612,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://github.com/getzep/graphiti",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -622,16 +622,16 @@
       "repository": "https://github.com/openai/openai-agents-python",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/openai/openai-agents-python/main/LICENSE",
-      "stars": 30977,
+      "stars": 31123,
       "release": {
-        "version": "v0.26.2",
-        "publishedAt": "2026-12-01",
-        "url": "https://github.com/openai/openai-agents-python/releases/tag/v0.26.2"
+        "version": "v0.27.0",
+        "publishedAt": "2026-12-09",
+        "url": "https://github.com/openai/openai-agents-python/releases/tag/v0.27.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://openai.github.io/openai-agents-python/",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -641,16 +641,16 @@
       "repository": "https://github.com/langchain-ai/langgraph",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/LICENSE",
-      "stars": 45676,
+      "stars": 46049,
       "release": {
-        "version": "1.2.25",
-        "publishedAt": "2026-12-01",
-        "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25"
+        "version": "1.3.0",
+        "publishedAt": "2026-12-08",
+        "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://docs.langchain.com/oss/python/langgraph/overview",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -660,7 +660,7 @@
       "repository": "https://github.com/mem0ai/mem0",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/mem0ai/mem0/main/LICENSE",
-      "stars": 69900,
+      "stars": 70275,
       "release": {
         "version": "2.2.1",
         "publishedAt": "2026-09-25",
@@ -669,7 +669,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://docs.mem0.ai/open-source/overview",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -679,16 +679,16 @@
       "repository": "https://github.com/volcengine/OpenViking",
       "license": "GNU AGPL v3",
       "licenseUrl": "https://raw.githubusercontent.com/volcengine/OpenViking/main/LICENSE",
-      "stars": 43110,
+      "stars": 43434,
       "release": {
-        "version": "v0.5.7",
-        "publishedAt": "2026-12-01",
-        "url": "https://github.com/volcengine/OpenViking/releases/tag/v0.5.7"
+        "version": "v0.5.8",
+        "publishedAt": "2026-12-07",
+        "url": "https://github.com/volcengine/OpenViking/releases/tag/v0.5.8"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://github.com/volcengine/OpenViking",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -698,7 +698,7 @@
       "repository": "https://github.com/letta-ai/letta",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 25616,
+      "stars": 25693,
       "release": {
         "version": "0.16.8",
         "publishedAt": "2026-05-14",
@@ -707,7 +707,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/letta-ai/letta",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -717,16 +717,16 @@
       "repository": "https://github.com/letta-ai/letta-code",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/letta-ai/letta-code/main/LICENSE",
-      "stars": 3948,
+      "stars": 3992,
       "release": {
-        "version": "v0.34.77",
-        "publishedAt": "2026-11-30",
-        "url": "https://github.com/letta-ai/letta-code/releases/tag/v0.34.77"
+        "version": "v0.34.98",
+        "publishedAt": "2026-12-08",
+        "url": "https://github.com/letta-ai/letta-code/releases/tag/v0.34.98"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://github.com/letta-ai/letta-code",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -736,7 +736,7 @@
       "repository": "https://github.com/encode/httpx",
       "license": "BSD-3-Clause",
       "licenseUrl": "https://api.github.com/licenses/bsd-3-clause",
-      "stars": 15917,
+      "stars": 16075,
       "release": {
         "version": "0.29.0",
         "publishedAt": "2026-11-26",
@@ -745,7 +745,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/encode/httpx",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -755,7 +755,7 @@
       "repository": "https://github.com/psf/requests",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 54840,
+      "stars": 54891,
       "release": {
         "version": "v2.34.2",
         "publishedAt": "2026-05-14",
@@ -764,7 +764,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/psf/requests",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -774,16 +774,16 @@
       "repository": "https://github.com/pydantic/pydantic-ai",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/pydantic/pydantic-ai/main/LICENSE",
-      "stars": 21492,
+      "stars": 21618,
       "release": {
-        "version": "v2.77.0",
-        "publishedAt": "2026-11-27",
-        "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0"
+        "version": "v2.80.0",
+        "publishedAt": "2026-12-09",
+        "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.80.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://ai.pydantic.dev/",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -793,7 +793,7 @@
       "repository": "https://github.com/modelcontextprotocol/modelcontextprotocol",
       "license": "MIT / Apache-2.0（迁移中），非规范文档 CC-BY-4.0",
       "licenseUrl": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/LICENSE",
-      "stars": 9808,
+      "stars": 9877,
       "release": {
         "version": "2026-07-28",
         "publishedAt": "2026-07-28",
@@ -802,7 +802,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -812,7 +812,7 @@
       "repository": "https://github.com/modelcontextprotocol/python-sdk",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 25036,
+      "stars": 25109,
       "release": {
         "version": "v2.3.0",
         "publishedAt": "2026-10-02",
@@ -821,7 +821,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/modelcontextprotocol/python-sdk",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -831,7 +831,7 @@
       "repository": "https://github.com/e2b-dev/E2B",
       "license": "Apache-2.0",
       "licenseUrl": "https://api.github.com/licenses/apache-2.0",
-      "stars": 15097,
+      "stars": 15190,
       "release": {
         "version": "@e2b/code-interpreter-python@2.11.14",
         "publishedAt": "2026-11-30",
@@ -840,7 +840,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/e2b-dev/E2B",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -850,16 +850,16 @@
       "repository": "https://github.com/temporalio/temporal",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 24825,
+      "stars": 24976,
       "release": {
-        "version": "v1.32.2",
-        "publishedAt": "2026-11-02",
-        "url": "https://github.com/temporalio/temporal/releases/tag/v1.32.2"
+        "version": "v1.32.3",
+        "publishedAt": "2026-12-07",
+        "url": "https://github.com/temporalio/temporal/releases/tag/v1.32.3"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/temporalio/temporal",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -869,7 +869,7 @@
       "repository": "https://github.com/dbos-inc/dbos-transact-py",
       "license": "MIT",
       "licenseUrl": "https://api.github.com/licenses/mit",
-      "stars": 1713,
+      "stars": 1735,
       "release": {
         "version": "3.7.0",
         "publishedAt": "2026-11-24",
@@ -878,7 +878,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://api.github.com/repos/dbos-inc/dbos-transact-py",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -888,16 +888,16 @@
       "repository": "https://github.com/crewAIInc/crewAI",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/crewAIInc/crewAI/main/LICENSE",
-      "stars": 61417,
+      "stars": 61658,
       "release": {
-        "version": "1.15.47",
-        "publishedAt": "2026-11-30",
-        "url": "https://github.com/crewAIInc/crewAI/releases/tag/1.15.47"
+        "version": "1.15.51",
+        "publishedAt": "2026-12-08",
+        "url": "https://github.com/crewAIInc/crewAI/releases/tag/1.15.51"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://docs.crewai.com/en/introduction",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -907,7 +907,7 @@
       "repository": "https://github.com/a2aproject/A2A",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/a2aproject/A2A/main/LICENSE",
-      "stars": 26774,
+      "stars": 26905,
       "release": {
         "version": "v1.0.1",
         "publishedAt": "2026-05-28",
@@ -916,7 +916,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://a2a-protocol.org/latest/",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -926,16 +926,16 @@
       "repository": "https://github.com/google/adk-python",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/google/adk-python/main/LICENSE",
-      "stars": 22474,
+      "stars": 22606,
       "release": {
-        "version": "v2.15.1",
-        "publishedAt": "2026-11-25",
-        "url": "https://github.com/google/adk-python/releases/tag/v2.15.1"
+        "version": "v2.16.1",
+        "publishedAt": "2026-12-09",
+        "url": "https://github.com/google/adk-python/releases/tag/v2.16.1"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://adk.dev/",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -945,7 +945,7 @@
       "repository": "https://github.com/huggingface/smolagents",
       "license": "Apache-2.0",
       "licenseUrl": "https://raw.githubusercontent.com/huggingface/smolagents/main/LICENSE",
-      "stars": 30622,
+      "stars": 30742,
       "release": {
         "version": "v1.26.0",
         "publishedAt": "2026-05-29",
@@ -954,7 +954,7 @@
       "verified": true,
       "evidence": {
         "evidence_url": "https://huggingface.co/docs/smolagents/index",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -964,16 +964,16 @@
       "repository": "https://github.com/microsoft/agent-framework",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/microsoft/agent-framework/main/LICENSE",
-      "stars": 94,
+      "stars": 257,
       "release": {
-        "version": "python-1.26.0",
-        "publishedAt": "2026-11-13",
-        "url": "https://github.com/microsoft/agent-framework/releases/tag/python-1.26.0"
+        "version": "python-1.27.0",
+        "publishedAt": "2026-12-08",
+        "url": "https://github.com/microsoft/agent-framework/releases/tag/python-1.27.0"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://github.com/microsoft/agent-framework",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     },
@@ -983,16 +983,16 @@
       "repository": "https://github.com/anthropics/claude-agent-sdk-python",
       "license": "MIT",
       "licenseUrl": "https://raw.githubusercontent.com/anthropics/claude-agent-sdk-python/main/LICENSE",
-      "stars": 8686,
+      "stars": 8757,
       "release": {
-        "version": "v0.2.189",
-        "publishedAt": "2026-11-25",
-        "url": "https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.189"
+        "version": "v0.2.190",
+        "publishedAt": "2026-12-04",
+        "url": "https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.190"
       },
       "verified": true,
       "evidence": {
         "evidence_url": "https://github.com/anthropics/claude-agent-sdk-python",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-09"
       },
       "archived": false
     }
